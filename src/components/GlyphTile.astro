@@ -1,0 +1,96 @@
+---
+import type { GlyphKind } from '../data/site';
+
+interface Props {
+  kind: GlyphKind;
+}
+const { kind } = Astro.props;
+---
+
+<span class="glyph-tile" aria-hidden="true">
+  {kind === 'waveform' && (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <path d="M3 12h3l2.5-6 4 12 3-8 2.5 2H21" />
+      <circle cx="8.5" cy="6" r="1.4" fill="currentColor" stroke="none" />
+      <circle cx="15.5" cy="10" r="1.4" fill="currentColor" stroke="none" />
+    </svg>
+  )}
+  {kind === 'stream' && (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <path d="M3 7h14M14 4l3 3-3 3" />
+      <path d="M3 12h18" stroke-dasharray="3 2.5" />
+      <path d="M7 17h14M18 14l3 3-3 3" />
+    </svg>
+  )}
+  {kind === 'temporal' && (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <rect x="3.5" y="6.5" width="7" height="7" />
+      <path d="M17 5.5l4.5 4.5-4.5 4.5-4.5-4.5Z" />
+      <path d="M4 18.5h16" />
+    </svg>
+  )}
+  {kind === 'topos' && (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <circle cx="12" cy="4.5" r="2" />
+      <circle cx="5.5" cy="12" r="2" />
+      <circle cx="18.5" cy="12" r="2" />
+      <circle cx="12" cy="19.5" r="2" />
+      <path d="M10.6 6L6.9 10.5M13.4 6l3.7 4.5M6.9 13.5l3.7 4.5M17.1 13.5L13.4 18" />
+    </svg>
+  )}
+  {kind === 'spacetime' && (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <path d="M5 4l14 16M19 4L5 20" />
+      <ellipse cx="12" cy="5" rx="5.5" ry="1.8" />
+      <ellipse cx="12" cy="19" rx="5.5" ry="1.8" />
+    </svg>
+  )}
+  {kind === 'coalgebra' && (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <circle cx="6.5" cy="8" r="2.3" />
+      <circle cx="17.5" cy="8" r="2.3" />
+      <circle cx="6.5" cy="17" r="2.3" />
+      <circle cx="17.5" cy="17" r="2.3" />
+      <path d="M6.5 10.5v4M17.5 10.5v4" />
+      <path d="M9.2 8h5.6M9.2 17h5.6" stroke-dasharray="2.5 2" />
+    </svg>
+  )}
+  {kind === 'sim' && (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <circle cx="5" cy="12" r="2" />
+      <circle cx="13" cy="6.5" r="2" />
+      <circle cx="13" cy="17.5" r="2" />
+      <circle cx="19.5" cy="6.5" r="1.6" />
+      <circle cx="19.5" cy="17.5" r="1.6" />
+      <path d="M6.8 10.9l4.4-3.3M6.8 13.1l4.4 3.3M15 6.5h2.8M15 17.5h2.8" />
+    </svg>
+  )}
+  {kind === 'fdb' && (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <ellipse cx="12" cy="6" rx="7" ry="2.6" />
+      <path d="M5 6v6c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6V6" />
+      <path d="M5 12v6c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6v-6" />
+    </svg>
+  )}
+  {kind === 'bedrock' && (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <path d="M4 8l8-4 8 4-8 4-8-4Z" />
+      <path d="M4 12.5l8 4 8-4" />
+      <path d="M4 17l8 4 8-4" />
+    </svg>
+  )}
+  {kind === 'schema' && (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <rect x="4" y="4" width="6.5" height="6.5" />
+      <rect x="13.5" y="4" width="6.5" height="6.5" />
+      <rect x="8.75" y="13.5" width="6.5" height="6.5" />
+      <path d="M10.5 7.25h3M12 10.5v3" />
+    </svg>
+  )}
+  {kind === 'prism' && (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <path d="M12 4L4.5 18.5h15L12 4Z" />
+      <path d="M12 4v14.5M8.2 11.5l7.6 3" />
+    </svg>
+  )}
+</span>

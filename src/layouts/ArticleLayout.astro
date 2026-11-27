@@ -1,0 +1,129 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Masthead from '../components/Masthead.astro';
+import ArrowSwap from '../components/ArrowSwap.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../data/site';
+
+interface Props {
+  frontmatter: {
+    title: string;
+    category: 'Notes' | 'Research' | 'Projects';
+    sectionId: 'notes' | 'research' | 'projects';
+    status?: string;
+    description?: string;
+    draftNotice?: string;
+    date?: string;
+    author?: string;
+    repository?: string;
+  };
+}
+
+const { frontmatter } = Astro.props;
+const relPrefix = '../';
+---
+
+<BaseLayout
+  title={`${frontmatter.title} — ${site.name}`}
+  description={frontmatter.description || frontmatter.title}
+  relPrefix={relPrefix}
+  bodyId="articulo"
+  skipHref="#article-body"
+  skipLabel="Skip to article"
+>
+  <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+  <Masthead current={frontmatter.sectionId} relPrefix={relPrefix} />
+
+  <main id="article-body">
+    <div class="band band-tinted">
+      <div class="frame">
+        <span class="crosshair ch-tl" aria-hidden="true"></span>
+        <span class="crosshair ch-tr" aria-hidden="true"></span>
+        <span class="crosshair ch-bl" aria-hidden="true"></span>
+        <span class="crosshair ch-br" aria-hidden="true"></span>
+
+        <header class="article-hero" data-reveal>
+          <div class="article-top-bar">
+            <a class="back-link" href={`/index.html#${frontmatter.sectionId}`}>
+              <span aria-hidden="true">←</span>
+              <span>{frontmatter.category}</span>
+            </a>
+            <div class="article-crumb">
+              <span>{frontmatter.category}</span>
+              {frontmatter.status && (
+                <>
+                  <span aria-hidden="true">/</span>
+                  <span class="status-tag">{frontmatter.status}</span>
+                </>
+              )}
+            </div>
+          </div>
+
+          <h1>{frontmatter.title}</h1>
+        </header>
+
+        <div class="article-columns">
+          <aside class="article-toc-col" aria-label="Article contents">
+            <div class="sticky-box">
+              <span class="rail-heading">Contents</span>
+              <ol class="toc-list" data-toc-list></ol>
+            </div>
+          </aside>
+
+          <article class="article-prose">
+            {frontmatter.draftNotice && (
+              <p class="draft-callout">
+                <strong>Notice:</strong> {frontmatter.draftNotice}
+              </p>
+            )}
+
+            <slot />
+
+            <div class="article-footer-nav">
+              <a class="btn-ghost" href={`/index.html#${frontmatter.sectionId}`}>
+                <span>Back to {frontmatter.category}</span>
+                <ArrowSwap dir="right" />
+              </a>
+            </div>
+          </article>
+
+          <aside class="article-meta-col" aria-label="Document metadata">
+            <div class="sticky-box">
+              <span class="rail-heading">Metadata</span>
+              <dl class="meta-dl">
+                <div>
+                  <dt>Section</dt>
+                  <dd>{frontmatter.category}</dd>
+                </div>
+                <div>
+                  <dt>Status</dt>
+                  <dd>{frontmatter.status || 'Published'}</dd>
+                </div>
+                {frontmatter.date && (
+                  <div>
+                    <dt>Date</dt>
+                    <dd>{frontmatter.date}</dd>
+                  </div>
+                )}
+                {frontmatter.author && (
+                  <div>
+                    <dt>Author</dt>
+                    <dd>{frontmatter.author}</dd>
+                  </div>
+                )}
+                {frontmatter.repository && (
+                  <div>
+                    <dt>Artifact</dt>
+                    <dd><a href={frontmatter.repository}>Repository ↗</a></dd>
+                  </div>
+                )}
+              </dl>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <Footer current={frontmatter.sectionId} relPrefix={relPrefix} topTarget="#articulo" />
+</BaseLayout>

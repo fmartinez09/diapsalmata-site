@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Labeled transition relation inspector</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #ffffff;
+    color: #090d16;
+    font: 11.5px/1.4 ui-monospace, 'Cascadia Code', Consolas, monospace;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    user-select: none;
+  }
+  .canvas-wrap {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    padding: 16px 20px 10px;
+    background-image:
+      linear-gradient(to right, #f1f5f9 1px, transparent 1px),
+      linear-gradient(to bottom, #f1f5f9 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+  svg {
+    width: min(100%, 560px);
+    height: auto;
+    display: block;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    padding: 9px 14px;
+    border-top: 1px solid #dce3ec;
+    background: #f8fafc;
+    color: #475569;
+  }
+  .readout {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #0f62fe;
+  }
+  .btn-group {
+    display: flex;
+    gap: 6px;
+  }
+  button {
+    font: inherit;
+    color: #090d16;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    padding: 5px 11px;
+    cursor: pointer;
+    transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease, transform 0.12s ease;
+  }
+  button:hover {
+    border-color: #0f62fe;
+    color: #0f62fe;
+    background: #edf4ff;
+  }
+  button:active {
+    transform: translateY(1px);
+  }
+  button[aria-pressed="true"] {
+    border-color: #0f62fe;
+    color: #ffffff;
+    background: #0f62fe;
+  }
+  button:focus-visible {
+    outline: 2px solid #0f62fe;
+    outline-offset: 2px;
+  }
+  .edge {
+    stroke: #cbd5e1;
+    stroke-width: 1.4;
+    fill: none;
+    transition: stroke 0.25s ease, stroke-width 0.25s ease;
+  }
+  .edge.active {
+    stroke: #0f62fe;
+    stroke-width: 2.1;
+  }
+  .bisim {
+    stroke: #0f62fe;
+    stroke-width: 1.35;
+    stroke-dasharray: 5 4;
+    opacity: 0;
+    transition: opacity 0.25s ease, stroke-width 0.2s ease;
+    animation: dash-flow 12s linear infinite;
+  }
+  .bisim.witness-active {
+    stroke-width: 2;
+  }
+  .show-bisim .bisim {
+    opacity: 0.42;
+  }
+  .show-bisim .bisim.witness-active {
+    opacity: 1;
+  }
+  @keyframes dash-flow {
+    to { stroke-dashoffset: -72; }
+  }
+  .node-group {
+    cursor: pointer;
+  }
+  .state-halo {
+    fill: rgba(15, 98, 254, 0.12);
+    r: 18;
+    opacity: 0;
+    transition: opacity 0.24s ease, r 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .node-group.current .state-halo {
+    opacity: 1;
+    r: 25;
+  }
+  .state {
+    fill: #ffffff;
+    stroke: #090d16;
+    stroke-width: 1.5;
+    transition: fill 0.2s ease, stroke 0.2s ease, stroke-width 0.2s ease;
+  }
+  .node-group:hover .state {
+    stroke: #0f62fe;
+  }
+  .node-group.current .state {
+    fill: #090d16;
+    stroke: #090d16;
+    stroke-width: 2;
+  }
+  .lbl {
+    fill: #090d16;
+    font-size: 12px;
+    font-weight: 600;
+    pointer-events: none;
+    transition: fill 0.2s ease;
+  }
+  .node-group.current .lbl {
+    fill: #ffffff;
+  }
+  .act {
+    fill: #64748b;
+    font-size: 11px;
+    font-weight: 600;
+    transition: fill 0.2s ease;
+  }
+  .act.active {
+    fill: #0f62fe;
+  }
+  .sys-lbl {
+    fill: #64748b;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bisim { animation: none; transition: none; }
+    .state, .state-halo, .edge, button { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="canvas-wrap show-bisim" id="stage">
+    <svg viewBox="0 0 540 202" role="img" aria-label="Interactive transition diagram between two finite state models">
+      <defs>
+        <marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0,1 L7,4 L0,7 Z" fill="#cbd5e1"/>
+        </marker>
+        <marker id="arr-blue" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0,1 L7,4 L0,7 Z" fill="#0f62fe"/>
+        </marker>
+      </defs>
+
+      <text class="sys-lbl" x="34" y="22">SYSTEM S (CLICK NODE OR STEP)</text>
+      <text class="sys-lbl" x="336" y="22">QUOTIENT T</text>
+
+      <!-- Witness relation R pairs -->
+      <line id="w-0" class="bisim witness-active" x1="100" y1="64" x2="392" y2="64"/>
+      <line id="w-1" class="bisim" x1="62" y1="154" x2="392" y2="154"/>
+      <line id="w-2" class="bisim" x1="154" y1="154" x2="392" y2="154"/>
+
+      <!-- Left LTS edges -->
+      <line id="e-s0-s1" class="edge" x1="90" y1="81" x2="69" y2="134" marker-end="url(#arr)"/>
+      <line id="e-s0-s2" class="edge" x1="110" y1="81" x2="143" y2="134" marker-end="url(#arr)"/>
+      <path id="e-s1-s0" class="edge" d="M 48 142 Q 26 98 80 66" marker-end="url(#arr)"/>
+      <path id="e-s2-s0" class="edge" d="M 168 142 Q 192 98 120 66" marker-end="url(#arr)"/>
+
+      <text id="a-s0-s1" class="act" x="66" y="109">a</text>
+      <text id="a-s0-s2" class="act" x="134" y="109">a</text>
+      <text id="a-s1-s0" class="act" x="26" y="101">b</text>
+      <text id="a-s2-s0" class="act" x="182" y="101">b</text>
+
+      <!-- Right LTS edges -->
+      <path id="e-t0-t1" class="edge" d="M 384 82 Q 366 109 384 134" marker-end="url(#arr)"/>
+      <path id="e-t1-t0" class="edge" d="M 400 134 Q 418 109 400 82" marker-end="url(#arr)"/>
+      <text id="a-t0-t1" class="act" x="360" y="113">a</text>
+      <text id="a-t1-t0" class="act" x="415" y="113">b</text>
+
+      <!-- States -->
+      <g class="node-group current" id="n-s0" data-frame="0">
+        <circle class="state-halo" cx="100" cy="64" r="18"/>
+        <circle class="state" cx="100" cy="64" r="18"/>
+        <text class="lbl" x="100" y="68" text-anchor="middle">s₀</text>
+      </g>
+      <g class="node-group" id="n-s1" data-frame="1">
+        <circle class="state-halo" cx="62" cy="154" r="18"/>
+        <circle class="state" cx="62" cy="154" r="18"/>
+        <text class="lbl" x="62" y="158" text-anchor="middle">s₁</text>
+      </g>
+      <g class="node-group" id="n-s2" data-frame="2">
+        <circle class="state-halo" cx="154" cy="154" r="18"/>
+        <circle class="state" cx="154" cy="154" r="18"/>
+        <text class="lbl" x="154" y="158" text-anchor="middle">s₂</text>
+      </g>
+
+      <g class="node-group current" id="n-t0" data-frame="0">
+        <circle class="state-halo" cx="392" cy="64" r="18"/>
+        <circle class="state" cx="392" cy="64" r="18"/>
+        <text class="lbl" x="392" y="68" text-anchor="middle">t₀</text>
+      </g>
+      <g class="node-group" id="n-t1" data-frame="1">
+        <circle class="state-halo" cx="392" cy="154" r="18"/>
+        <circle class="state" cx="392" cy="154" r="18"/>
+        <text class="lbl" x="392" y="158" text-anchor="middle">t₁</text>
+      </g>
+    </svg>
+  </div>
+  <div class="controls">
+    <div class="readout">
+      <span class="dot"></span>
+      <span id="state-readout">WITNESS (s₀, t₀) ∈ R · ACTION: a</span>
+    </div>
+    <div class="btn-group">
+      <button type="button" id="btn-step">Step transition →</button>
+      <button type="button" id="btn-rel" aria-pressed="true">Relation R</button>
+    </div>
+  </div>
+  <script>
+    const stage = document.getElementById('stage');
+    const readout = document.getElementById('state-readout');
+    const btnStep = document.getElementById('btn-step');
+    const btnRel = document.getElementById('btn-rel');
+
+    const frames = [
+      {
+        nodes: ['n-s0', 'n-t0'],
+        edges: ['e-s0-s1', 'e-s0-s2', 'e-t0-t1'],
+        acts: ['a-s0-s1', 'a-s0-s2', 'a-t0-t1'],
+        witness: 'w-0',
+        label: 'WITNESS (s₀, t₀) ∈ R · ENABLED: a'
+      },
+      {
+        nodes: ['n-s1', 'n-t1'],
+        edges: ['e-s1-s0', 'e-t1-t0'],
+        acts: ['a-s1-s0', 'a-t1-t0'],
+        witness: 'w-1',
+        label: 'WITNESS (s₁, t₁) ∈ R · ENABLED: b'
+      },
+      {
+        nodes: ['n-s2', 'n-t1'],
+        edges: ['e-s2-s0', 'e-t1-t0'],
+        acts: ['a-s2-s0', 'a-t1-t0'],
+        witness: 'w-2',
+        label: 'WITNESS (s₂, t₁) ∈ R · ENABLED: b'
+      }
+    ];
+    let idx = 0;
+
+    function applyFrame() {
+      const f = frames[idx];
+      document.querySelectorAll('.node-group').forEach((n) => n.classList.toggle('current', f.nodes.includes(n.id)));
+      document.querySelectorAll('.edge').forEach((e) => {
+        const active = f.edges.includes(e.id);
+        e.classList.toggle('active', active);
+        e.setAttribute('marker-end', active ? 'url(#arr-blue)' : 'url(#arr)');
+      });
+      document.querySelectorAll('.act').forEach((a) => a.classList.toggle('active', f.acts.includes(a.id)));
+      document.querySelectorAll('.bisim').forEach((w) => w.classList.toggle('witness-active', w.id === f.witness));
+      readout.textContent = f.label;
+    }
+
+    btnStep.addEventListener('click', () => {
+      idx = (idx + 1) % frames.length;
+      applyFrame();
+    });
+
+    document.querySelectorAll('.node-group').forEach((node) => {
+      node.addEventListener('click', () => {
+        idx = Number(node.dataset.frame || 0);
+        applyFrame();
+      });
+    });
+
+    btnRel.addEventListener('click', () => {
+      const next = btnRel.getAttribute('aria-pressed') !== 'true';
+      btnRel.setAttribute('aria-pressed', String(next));
+      stage.classList.toggle('show-bisim', next);
+    });
+
+    applyFrame();
+  </script>
+</body>
+</html>

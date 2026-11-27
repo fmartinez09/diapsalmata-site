@@ -1,0 +1,19 @@
+---
+interface Props {
+  dir?: 'right' | 'down';
+}
+const { dir = 'right' } = Astro.props;
+const pathD =
+  dir === 'down'
+    ? 'M7 2v10M3 8l4 4 4-4'
+    : 'M2 7h10M8 3l4 4-4 4';
+---
+
+<span class="arrow-swap" data-dir={dir} aria-hidden="true">
+  <svg class="arr-out" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square">
+    <path d={pathD} />
+  </svg>
+  <svg class="arr-in" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square">
+    <path d={pathD} />
+  </svg>
+</span>

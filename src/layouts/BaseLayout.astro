@@ -1,0 +1,242 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '@fontsource-variable/host-grotesk';
+import '@fontsource-variable/geist-mono';
+import '@fontsource-variable/source-serif-4';
+import 'katex/dist/katex.min.css';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+  relPrefix?: string;
+  bodyId?: string;
+  skipHref?: string;
+  skipLabel?: string;
+}
+
+const {
+  title,
+  description,
+  relPrefix = './',
+  bodyId = 'inicio',
+  skipHref = '#indice',
+  skipLabel = 'Skip to content'
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" class="js-ready">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f8fafc" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+    <link rel="icon" href="/mark.svg" type="image/svg+xml" />
+    <ClientRouter />
+  </head>
+  <body id={bodyId}>
+    <a class="skip-link" href={skipHref}>{skipLabel}</a>
+    <slot />
+
+    <script>
+      function initUI() {
+        // 1. Dynamic copyright year
+        document.querySelectorAll('[data-current-year]').forEach((el) => {
+          el.textContent = String(new Date().getFullYear());
+        });
+
+        // 2. Sliding Hover Capsule in Masthead Navigation
+        const nav = document.querySelector('[data-sliding-nav]') as HTMLElement | null;
+        const pill = nav?.querySelector('[data-nav-pill]') as HTMLElement | null;
+        if (nav && pill) {
+          const links = Array.from(nav.querySelectorAll('a'));
+          const movePill = (target: HTMLElement) => {
+            const navRect = nav.getBoundingClientRect();
+            const rect = target.getBoundingClientRect();
+            pill.style.width = `${rect.width}px`;
+            pill.style.transform = `translateX(${rect.left - navRect.left}px)`;
+            pill.style.opacity = '1';
+          };
+          links.forEach((link) => {
+            link.addEventListener('pointerenter', () => movePill(link));
+            link.addEventListener('focus', () => movePill(link));
+          });
+          nav.addEventListener('pointerleave', () => {
+            pill.style.opacity = '0';
+          });
+        }
+
+        // 3. Cursor-tracked Spotlight Coordinates on Interactive Surfaces
+        document.querySelectorAll<HTMLElement>('.row-surface, .hero-copy-cell').forEach((surface) => {
+          surface.addEventListener(
+            'pointermove',
+            (ev) => {
+              const rect = surface.getBoundingClientRect();
+              surface.style.setProperty('--mx', `${ev.clientX - rect.left}px`);
+              surface.style.setProperty('--my', `${ev.clientY - rect.top}px`);
+            },
+            { passive: true }
+          );
+        });
+
+        // 4. Staggered Scroll Reveal via IntersectionObserver
+        const revealNodes = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));
+        if (revealNodes.length) {
+          const io = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  entry.target.classList.add('is-visible');
+                  io.unobserve(entry.target);
+                }
+              });
+            },
+            { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
+          );
+          revealNodes.forEach((node) => io.observe(node));
+        }
+
+        // 5. Index Category Filter Tabs with Sliding Pill
+        const filterGroup = document.querySelector('[data-filter-group]') as HTMLElement | null;
+        if (filterGroup) {
+          const bg = filterGroup.querySelector('[data-filter-bg]') as HTMLElement | null;
+          const btns = Array.from(filterGroup.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+          const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-section-id]'));
+
+          const syncBg = (activeBtn: HTMLElement) => {
+            if (!bg) return;
+            const gRect = filterGroup.getBoundingClientRect();
+            const bRect = activeBtn.getBoundingClientRect();
+            bg.style.width = `${bRect.width}px`;
+            bg.style.transform = `translateX(${bRect.left - gRect.left - 3}px)`;
+          };
+
+          const applyFilter = (val: string, btn: HTMLButtonElement) => {
+            btns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+            syncBg(btn);
+            sections.forEach((sec) => {
+              const match = val === 'all' || sec.dataset.sectionId === val;
+              sec.hidden = !match;
+            });
+          };
+
+          btns.forEach((btn) => {
+            btn.addEventListener('click', () => applyFilter(btn.dataset.filter || 'all', btn));
+          });
+
+          const activeInitial = btns.find((b) => b.getAttribute('aria-pressed') === 'true') || btns[0];
+          if (activeInitial) requestAnimationFrame(() => syncBg(activeInitial));
+          window.addEventListener('resize', () => {
+            const curr = btns.find((b) => b.getAttribute('aria-pressed') === 'true');
+            if (curr) syncBg(curr);
+          });
+
+          // Ensure hash navigation to #notes/#research/#projects reveals all or matching section
+          const onHash = () => {
+            const h = location.hash.slice(1);
+            if (['notes', 'research', 'projects'].includes(h)) {
+              const allBtn = btns[0];
+              if (allBtn && allBtn.getAttribute('aria-pressed') !== 'true') {
+                applyFilter('all', allBtn);
+              }
+              const sec = document.getElementById(h);
+              if (sec) {
+                sec.dataset.highlighted = 'true';
+                setTimeout(() => delete sec.dataset.highlighted, 1500);
+              }
+            }
+          };
+          window.addEventListener('hashchange', onHash);
+        }
+
+        // 6. Article Enhancements: Reading Progress Bar, Scroll-Spy TOC, and Shiki Copy Buttons
+        const progress = document.querySelector('[data-reading-progress]') as HTMLElement | null;
+        const prose = document.querySelector('.article-prose') as HTMLElement | null;
+        if (prose) {
+          // Wrap Shiki <pre class="astro-code"> blocks with a technical header + Copy button
+          prose.querySelectorAll<HTMLPreElement>('pre.astro-code').forEach((pre) => {
+            if (pre.parentElement?.classList.contains('code-wrapper')) return;
+            const lang = (pre.dataset.language || 'spec').toUpperCase();
+            const wrapper = document.createElement('div');
+            wrapper.className = 'code-wrapper';
+            const header = document.createElement('div');
+            header.className = 'code-header';
+            header.innerHTML = `<span>Listing · ${lang}</span>`;
+            const copyBtn = document.createElement('button');
+            copyBtn.type = 'button';
+            copyBtn.className = 'copy-btn';
+            copyBtn.textContent = 'Copy';
+            copyBtn.addEventListener('click', async () => {
+              try {
+                await navigator.clipboard.writeText(pre.innerText);
+                copyBtn.textContent = 'Copied ✓';
+                copyBtn.dataset.copied = 'true';
+                setTimeout(() => {
+                  copyBtn.textContent = 'Copy';
+                  delete copyBtn.dataset.copied;
+                }, 1500);
+              } catch {}
+            });
+            header.appendChild(copyBtn);
+            pre.parentNode?.insertBefore(wrapper, pre);
+            wrapper.appendChild(header);
+            wrapper.appendChild(pre);
+          });
+
+          // Build TOC dynamically or wire scroll-spy to h2 headings
+          const headings = Array.from(prose.querySelectorAll<HTMLHeadingElement>('h2'));
+          const tocList = document.querySelector('[data-toc-list]') as HTMLOListElement | null;
+          if (tocList && headings.length && tocList.children.length === 0) {
+            headings.forEach((h, idx) => {
+              if (!h.id) {
+                h.id =
+                  h.textContent
+                    ?.toLowerCase()
+                    .replace(/[^a-z0-9]+/g, '-')
+                    .replace(/^-|-$/g, '') || `sec-${idx + 1}`;
+              }
+              const num = String(idx + 1).padStart(2, '0');
+              const cleanTitle = h.textContent || '';
+              h.innerHTML = `<span class="rail-num">${num}</span><span>${cleanTitle}</span>`;
+
+              const li = document.createElement('li');
+              const a = document.createElement('a');
+              a.href = `#${h.id}`;
+              a.dataset.tocLink = h.id;
+              a.innerHTML = `<span>${num}</span><span>${cleanTitle}</span>`;
+              li.appendChild(a);
+              tocList.appendChild(li);
+            });
+          }
+
+          const tocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
+          const updateScroll = () => {
+            if (progress) {
+              const docH = document.documentElement.scrollHeight - window.innerHeight;
+              const ratio = docH > 0 ? Math.min(1, Math.max(0, window.scrollY / docH)) : 0;
+              progress.style.transform = `scaleX(${ratio})`;
+            }
+            let activeId = headings[0]?.id || '';
+            for (const h of headings) {
+              if (h.getBoundingClientRect().top <= 130) activeId = h.id;
+            }
+            tocLinks.forEach((link) => {
+              link.dataset.active = String(link.dataset.tocLink === activeId);
+            });
+          };
+          window.addEventListener('scroll', updateScroll, { passive: true });
+          updateScroll();
+          document.addEventListener(
+            'astro:before-swap',
+            () => window.removeEventListener('scroll', updateScroll),
+            { once: true }
+          );
+        }
+      }
+
+      document.addEventListener('astro:page-load', initUI);
+    </script>
+  </body>
+</html>

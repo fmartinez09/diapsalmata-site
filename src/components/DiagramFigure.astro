@@ -1,0 +1,20 @@
+---
+interface Props {
+  src: string;
+  title: string;
+  number?: number;
+}
+
+const { src, title, number = 1 } = Astro.props;
+---
+
+<figure class="diagram-card">
+  <div class="diagram-card-bar">
+    <span>Figure {number}</span>
+    <span class="live-pill">Interactive · Sandboxed</span>
+  </div>
+  <iframe src={src} title={title} loading="lazy" sandbox="allow-scripts"></iframe>
+  <figcaption>
+    <slot />
+  </figcaption>
+</figure>

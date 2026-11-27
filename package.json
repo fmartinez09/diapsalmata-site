@@ -1,0 +1,22 @@
+{
+  "name": "diapsalmata-site",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "description": "Diapsalmata — Research and development laboratory in theoretical computer science and systems engineering.",
+  "scripts": {
+    "dev": "astro dev --host 127.0.0.1 --port 4188",
+    "build": "node -e \"import('node:child_process').then(async ({spawnSync})=>{const fs=await import('node:fs');spawnSync('npx',['astro','build'],{stdio:'inherit',shell:true});fs.rmSync('dist/.prerender',{recursive:true,force:true});if(!fs.existsSync('dist/index.html'))process.exit(1);})\"",
+    "preview": "node preview.cjs"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^5.0.6",
+    "@fontsource-variable/geist-mono": "^5.3.0",
+    "@fontsource-variable/host-grotesk": "^5.3.0",
+    "@fontsource-variable/source-serif-4": "^5.3.1",
+    "astro": "^6.4.8",
+    "katex": "^0.16.47",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0"
+  }
+}

@@ -1,0 +1,23 @@
+---
+interface Props {
+  kind: 'Definition' | 'Theorem' | 'Lemma' | 'Proposition' | 'Invariant' | 'Proof';
+  number?: number;
+  title?: string;
+}
+
+const { kind, number, title } = Astro.props;
+const isProof = kind === 'Proof';
+const isItalic = ['Theorem', 'Lemma', 'Proposition'].includes(kind);
+const heading = isProof ? 'Proof' : number ? `${kind} ${number}` : kind;
+---
+
+<div class:list={['formal-env', { 'formal-env-proof': isProof, 'formal-env-italic': isItalic }]}>
+  <div class="formal-env-head">
+    {heading}
+    {title && <span> ({title})</span>}
+  </div>
+  <div class="formal-env-body">
+    <slot />
+    {isProof && <span class="qed-mark" aria-label="End of proof">&#8718;</span>}
+  </div>
+</div>

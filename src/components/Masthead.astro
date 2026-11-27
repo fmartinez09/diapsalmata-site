@@ -1,0 +1,44 @@
+---
+import { site } from '../data/site';
+
+interface Props {
+  current?: 'home' | 'notes' | 'research' | 'projects' | 'about';
+  relPrefix?: string;
+}
+
+const { current = 'home' } = Astro.props;
+const isHome = current === 'home';
+const homeHref = isHome ? '#inicio' : '/index.html#inicio';
+const sectionBase = isHome ? '' : '/index.html';
+const aboutHref = '/about.html';
+---
+
+<header class="masthead">
+  <div class="masthead-frame">
+    <a href={homeHref} class="brand">
+      <svg class="brand-mark-svg" viewBox="0 0 64 64" aria-hidden="true">
+        <rect width="64" height="64" fill="#090D16" />
+        <rect x="5" y="5" width="54" height="54" fill="none" stroke="#1E293B" stroke-width="2" />
+        <path class="mark-arm" d="M20 18v28M20 32h22" fill="none" stroke="#0F62FE" stroke-width="4.5" stroke-linecap="square" />
+        <circle class="mark-dot" cx="44" cy="32" r="4.5" fill="#FFFFFF" />
+      </svg>
+      <span class="brand-word">{site.name}</span>
+    </a>
+
+    <nav class="nav-track" aria-label="Main navigation" data-sliding-nav>
+      <span class="nav-pill" data-nav-pill aria-hidden="true"></span>
+      {site.sections.map((sec) => (
+        <a
+          href={`${sectionBase}#${sec.id}`}
+          aria-current={current === sec.id ? 'page' : undefined}
+        >
+          <span class="nav-num">{sec.number}</span>
+          <span>{sec.title}</span>
+        </a>
+      ))}
+      <a href={aboutHref} aria-current={current === 'about' ? 'page' : undefined}>
+        <span>About</span>
+      </a>
+    </nav>
+  </div>
+</header>

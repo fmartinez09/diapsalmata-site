@@ -1,0 +1,68 @@
+---
+layout: ../../layouts/ArticleLayout.astro
+title: Turing degrees and subtoposes
+category: Research
+sectionId: research
+status: Draft
+description: "Draft template: Turing degrees and subtoposes."
+draftNotice: "Draft · Authoring template with placeholder blocks. None of the statements or diagrams below represent a published research result."
+---
+import FormalBlock from '../../components/FormalBlock.astro';
+import DiagramFigure from '../../components/DiagramFigure.astro';
+
+## Introduction
+
+Lorem ipsum dolor sit amet, consectetur adipiscing elit. This draft serves as the authoring template for technical notes, formal research reports, and systems documentation compiled with Astro, MDX, static KaTeX mathematics, syntax-highlighted code blocks, and sandboxed interactive diagrams.
+
+Inline mathematical expressions such as $f : X \to \mathcal{P}(X)$ and lattice-theoretic notation $(\mathcal{E}, \Omega, \mathsf{j})$ render directly into static HTML and MathML at build time:
+
+$$
+\mathrm{Sub}_{\mathrm{cl}}(\mathcal{E}) \;\cong\; \{ \mathsf{j} : \Omega \to \Omega \mid \mathsf{j} \text{ is a Lawvere–Tierney topology} \}
+$$
+
+## Formal Environments
+
+Lorem ipsum dolor sit amet, consectetur adipiscing elit. Definitions, lemmas, theorems, invariants, and proofs use typed MDX components so numbering, typography, and tombstone markers remain uniform across manuscripts.
+
+<FormalBlock kind="Definition" number={1} title="Placeholder topology block">
+Lorem ipsum dolor sit amet. A morphism $\mathsf{j} : \Omega \to \Omega$ in an elementary topos $\mathcal{E}$ is written here solely to verify typographical alignment of inline symbols ($\top$, $\wedge$, $\mathsf{j} \circ \mathsf{j} = \mathsf{j}$) inside formal blocks.
+</FormalBlock>
+
+<FormalBlock kind="Theorem" number={2} title="Placeholder statement">
+Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed vitae justo vitae mauris facilisis consequat for every object $A \in \mathcal{E}$.
+</FormalBlock>
+
+<FormalBlock kind="Proof">
+Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer malesuada, ipsum non ultrices interdum, est lectus aliquam purus, vitae laoreet sapien lectus vel velit.
+</FormalBlock>
+
+## Interactive Diagram
+
+Lorem ipsum dolor sit amet, consectetur adipiscing elit. Self-contained interactive figures live under `public/diagrams/` and run inside an isolated `sandbox="allow-scripts"` frame.
+
+<DiagramFigure src="/diagrams/ejemplo.html" title="Interactive transition relation inspector" number={1}>
+  <strong>Example.</strong> Placeholder transition-relation inspector; click any state node or step transitions to inspect witness pairs in $R$. Its elements do not represent a published research result.
+</DiagramFigure>
+
+## Systems Listing
+
+Lorem ipsum dolor sit amet, consectetur adipiscing elit. Fenced listings are tokenized statically with Shiki and augmented with one-click copy controls:
+
+```rust
+pub struct LogicalClock<const N: usize> {
+    ticks: [u64; N],
+}
+
+impl<const N: usize> LogicalClock<N> {
+    pub fn join(&mut self, incoming: &[u64; N], local: usize) {
+        for (slot, &remote) in self.ticks.iter_mut().zip(incoming.iter()) {
+            *slot = (*slot).max(remote);
+        }
+        self.ticks[local] += 1;
+    }
+}
+```
+
+## Conclusion
+
+Lorem ipsum dolor sit amet, consectetur adipiscing elit. Mauris quis justo ut lorem consectetur sagittis. Donec dignissim lorem at quam bibendum, quis tincidunt velit viverra.

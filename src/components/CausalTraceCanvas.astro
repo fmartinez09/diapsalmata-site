@@ -1,0 +1,533 @@
+---
+---
+
+<div class="hero-instrument-cell" data-causal-instrument>
+  <div class="inst-bar">
+    <div class="inst-title-group">
+      <span class="inst-badge">LAMPORT POSET</span>
+      <span class="inst-seed" data-inst-seed>SEED 0x01A4</span>
+    </div>
+    <div class="inst-controls">
+      <button type="button" class="inst-btn" data-inst-action="toggle" data-active="true">Pause</button>
+      <button type="button" class="inst-btn" data-inst-action="step">Step</button>
+      <button type="button" class="inst-btn" data-inst-action="seed">Seed ↻</button>
+    </div>
+  </div>
+
+  <div class="inst-stage">
+    <canvas
+      class="inst-canvas"
+      data-inst-canvas
+      aria-label="Interactive Lamport causal space-time poset across processes P0, P1, P2 with consistent cut frontier and hoverable causal cones"
+    ></canvas>
+  </div>
+
+  <div class="inst-footer">
+    <span class="inst-readout" data-inst-readout>CUT V(C) = [0, 0, 0]</span>
+    <span class="inst-hint" data-inst-hint>Hover any node for causal cone ↓e / ↑e</span>
+  </div>
+</div>
+
+<script>
+  function setupInstrument() {
+    const root = document.querySelector('[data-causal-instrument]') as HTMLElement | null;
+    if (!root || root.dataset.bound === 'true') return;
+    root.dataset.bound = 'true';
+
+    const canvas = root.querySelector('[data-inst-canvas]') as HTMLCanvasElement | null;
+    const seedEl = root.querySelector('[data-inst-seed]') as HTMLElement | null;
+    const readoutEl = root.querySelector('[data-inst-readout]') as HTMLElement | null;
+    const hintEl = root.querySelector('[data-inst-hint]') as HTMLElement | null;
+    const btnToggle = root.querySelector('[data-inst-action="toggle"]') as HTMLButtonElement | null;
+    const btnStep = root.querySelector('[data-inst-action="step"]') as HTMLButtonElement | null;
+    const btnSeed = root.querySelector('[data-inst-action="seed"]') as HTMLButtonElement | null;
+
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const SEEDS = [0x01a4, 0x07c9, 0x13f2, 0x2b18, 0x4d0e, 0x8a51];
+    const reducedMedia = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    let seedIdx = 0;
+    let playing = !reducedMedia.matches;
+    let simTime = reducedMedia.matches ? 1 : 0.15; // normalized [0, 1] across timeline
+    let rafId = 0;
+    let lastTs = 0;
+    let width = 0;
+    let height = 0;
+    let hoveredEventId: number | null = null;
+    let visible = true;
+
+    interface SimEvent {
+      id: number;
+      kind: 'send' | 'recv' | 'local';
+      proc: number;
+      t: number; // normalized [0.08, 0.90]
+      msgId?: number;
+      vec: [number, number, number];
+      past: Set<number>;
+      future: Set<number>;
+    }
+
+    interface SimMessage {
+      id: number;
+      from: number;
+      to: number;
+      sendId: number;
+      recvId: number;
+      t1: number;
+      t2: number;
+    }
+
+    let events: SimEvent[] = [];
+    let messages: SimMessage[] = [];
+
+    function xorshift(seed: number) {
+      let s = seed >>> 0 || 1;
+      return () => {
+        s ^= s << 13;
+        s ^= s >>> 17;
+        s ^= s << 5;
+        return (s >>> 0) / 4294967296;
+      };
+    }
+
+    function buildModel(seed: number) {
+      const rand = xorshift(seed);
+      events = [];
+      messages = [];
+
+      const baseSlots = [0.14, 0.29, 0.45, 0.61, 0.74];
+      for (let i = 0; i < 5; i++) {
+        const from = Math.floor(rand() * 3);
+        const to = (from + 1 + Math.floor(rand() * 2)) % 3;
+        const t1 = baseSlots[i] + (rand() - 0.5) * 0.04;
+        const t2 = Math.min(0.91, t1 + 0.11 + rand() * 0.06);
+        messages.push({ id: i, from, to, sendId: -1, recvId: -1, t1, t2 });
+      }
+
+      const raw: Omit<SimEvent, 'id' | 'vec' | 'past' | 'future'>[] = [];
+      messages.forEach((m) => {
+        raw.push({ kind: 'send', proc: m.from, t: m.t1, msgId: m.id });
+        raw.push({ kind: 'recv', proc: m.to, t: m.t2, msgId: m.id });
+      });
+      raw.push({ kind: 'local', proc: Math.floor(rand() * 3), t: 0.22 });
+      raw.push({ kind: 'local', proc: (Math.floor(rand() * 3) + 1) % 3, t: 0.86 });
+
+      raw.sort((a, b) => a.t - b.t);
+
+      const clocks: [number, number, number][] = [
+        [0, 0, 0],
+        [0, 0, 0],
+        [0, 0, 0]
+      ];
+      const lastOnProc: (number | null)[] = [null, null, null];
+      const sendMap = new Map<number, number>();
+
+      raw.forEach((r, idx) => {
+        const past = new Set<number>();
+        const prevLocal = lastOnProc[r.proc];
+        if (prevLocal !== null) {
+          past.add(prevLocal);
+          events[prevLocal].past.forEach((p) => past.add(p));
+        }
+
+        if (r.kind === 'send' || r.kind === 'local') {
+          clocks[r.proc][r.proc] += 1;
+          if (r.kind === 'send' && r.msgId !== undefined) {
+            sendMap.set(r.msgId, idx);
+            messages[r.msgId].sendId = idx;
+          }
+        } else if (r.kind === 'recv' && r.msgId !== undefined) {
+          const sIdx = sendMap.get(r.msgId);
+          messages[r.msgId].recvId = idx;
+          if (sIdx !== undefined) {
+            past.add(sIdx);
+            events[sIdx].past.forEach((p) => past.add(p));
+            const sVec = events[sIdx].vec;
+            for (let k = 0; k < 3; k++) {
+              clocks[r.proc][k] = Math.max(clocks[r.proc][k], sVec[k]);
+            }
+          }
+          clocks[r.proc][r.proc] += 1;
+        }
+
+        lastOnProc[r.proc] = idx;
+        events.push({
+          id: idx,
+          kind: r.kind,
+          proc: r.proc,
+          t: r.t,
+          msgId: r.msgId,
+          vec: [...clocks[r.proc]] as [number, number, number],
+          past,
+          future: new Set<number>()
+        });
+      });
+
+      // Populate symmetric future sets (e1 in e2.past => e2 in e1.future)
+      events.forEach((e2) => {
+        e2.past.forEach((e1Id) => {
+          events[e1Id].future.add(e2.id);
+        });
+      });
+
+      if (seedEl) {
+        seedEl.textContent = `SEED 0x${seed.toString(16).toUpperCase().padStart(4, '0')}`;
+      }
+    }
+
+    function coords(proc: number, t: number): [number, number] {
+      const padL = 52;
+      const padR = 28;
+      const laneTop = height * 0.22;
+      const laneGap = (height * 0.56) / 2;
+      const x = padL + t * Math.max(120, width - padL - padR);
+      const y = laneTop + proc * laneGap;
+      return [x, y];
+    }
+
+    function resize() {
+      if (!canvas || !ctx) return;
+      const rect = canvas.parentElement!.getBoundingClientRect();
+      width = rect.width;
+      height = rect.height;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw();
+    }
+
+    function updateReadout() {
+      if (!readoutEl || !hintEl) return;
+      if (hoveredEventId !== null && events[hoveredEventId]) {
+        const ev = events[hoveredEventId];
+        const concurrentCount = events.length - 1 - ev.past.size - ev.future.size;
+        readoutEl.textContent = `e${ev.id} (P${ev.proc} ${ev.kind.toUpperCase()}) · V = [${ev.vec.join(', ')}]`;
+        hintEl.textContent = `|↓e${ev.id}| = ${ev.past.size} past · |↑e${ev.id}| = ${ev.future.size} future · ${concurrentCount} concurrent`;
+        return;
+      }
+
+      const cutClock = [0, 0, 0];
+      events.forEach((ev) => {
+        if (ev.t <= simTime) {
+          cutClock[ev.proc] = ev.vec[ev.proc];
+        }
+      });
+      readoutEl.textContent = `CUT V(C) = [${cutClock.join(', ')}]`;
+      hintEl.textContent = 'Hover any node for causal cone ↓e / ↑e';
+    }
+
+    function drawArrowhead(x1: number, y1: number, x2: number, y2: number, color: string) {
+      if (!ctx) return;
+      const angle = Math.atan2(y2 - y1, x2 - x1);
+      const len = 6.5;
+      ctx.save();
+      ctx.translate(x2, y2);
+      ctx.rotate(angle);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(-len, -len * 0.52);
+      ctx.lineTo(-len, len * 0.52);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function draw() {
+      if (!ctx || !width || !height) return;
+      ctx.clearRect(0, 0, width, height);
+
+      const padL = 52;
+      const padR = 28;
+      const xEnd = width - padR;
+      const cutX = padL + simTime * Math.max(120, width - padL - padR);
+      const coneMode = hoveredEventId !== null && events[hoveredEventId] !== undefined;
+      const focusEv = coneMode ? events[hoveredEventId!] : null;
+
+      // Consistent Cut shaded prefix region (when not inspecting a specific node's cone)
+      if (!coneMode) {
+        const grad = ctx.createLinearGradient(padL, 0, Math.max(padL + 1, cutX), 0);
+        grad.addColorStop(0, 'rgba(15, 98, 254, 0.02)');
+        grad.addColorStop(1, 'rgba(15, 98, 254, 0.075)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(padL, 18, Math.max(0, cutX - padL), height - 36);
+      }
+
+      // Process lanes P0, P1, P2
+      ctx.font = '500 11px "Geist Mono Variable", ui-monospace, monospace';
+      ctx.textBaseline = 'middle';
+
+      for (let p = 0; p < 3; p++) {
+        const [, y] = coords(p, 0);
+        ctx.fillStyle = '#090d16';
+        ctx.fillText(`P${p}`, 18, y);
+
+        // Base timeline
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(xEnd, y);
+        ctx.stroke();
+
+        // Executed prefix timeline
+        if (!coneMode && cutX > padL) {
+          ctx.strokeStyle = '#090d16';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(padL, y);
+          ctx.lineTo(Math.min(xEnd, cutX), y);
+          ctx.stroke();
+        }
+      }
+
+      // Causal Message Trajectories + Live Gliding Wavepackets
+      messages.forEach((m) => {
+        const [x1, y1] = coords(m.from, m.t1);
+        const [x2, y2] = coords(m.to, m.t2);
+
+        let stroke = '#cbd5e1';
+        let lw = 1.2;
+
+        if (coneMode && focusEv) {
+          const sInCone = m.sendId === focusEv.id || focusEv.past.has(m.sendId);
+          const rInPast = m.recvId === focusEv.id || focusEv.past.has(m.recvId);
+          const sInFut = m.sendId === focusEv.id || focusEv.future.has(m.sendId);
+          const rInFut = m.recvId === focusEv.id || focusEv.future.has(m.recvId);
+
+          if (sInCone && rInPast) {
+            stroke = '#0f62fe';
+            lw = 2;
+          } else if (sInFut && rInFut) {
+            stroke = '#0891b2';
+            lw = 1.8;
+          } else {
+            stroke = 'rgba(203, 213, 225, 0.45)';
+          }
+        } else {
+          if (simTime >= m.t2) {
+            stroke = '#0f62fe';
+            lw = 1.5;
+          } else if (simTime >= m.t1) {
+            stroke = '#93c5fd';
+            lw = 1.3;
+          }
+        }
+
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = lw;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+        drawArrowhead(x1, y1, x2, y2, stroke);
+
+        // Live gliding packet when message is in transit
+        if (!coneMode && simTime >= m.t1 && simTime <= m.t2) {
+          const u = (simTime - m.t1) / (m.t2 - m.t1);
+          const px = x1 + (x2 - x1) * u;
+          const py = y1 + (y2 - y1) * u;
+
+          ctx.fillStyle = 'rgba(15, 98, 254, 0.18)';
+          ctx.beginPath();
+          ctx.arc(px, py, 7, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#0f62fe';
+          ctx.beginPath();
+          ctx.arc(px, py, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Arrival ripple right after message delivery
+        if (!coneMode && simTime > m.t2 && simTime < m.t2 + 0.08) {
+          const rProg = (simTime - m.t2) / 0.08;
+          ctx.strokeStyle = `rgba(15, 98, 254, ${(1 - rProg) * 0.55})`;
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.arc(x2, y2, 4 + rProg * 12, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      });
+
+      // Consistent Cut Frontier Line C
+      if (!coneMode) {
+        ctx.save();
+        ctx.strokeStyle = '#0f62fe';
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(cutX, 16);
+        ctx.lineTo(cutX, height - 16);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = '#0f62fe';
+        ctx.font = '600 10.5px "Geist Mono Variable", ui-monospace, monospace';
+        ctx.fillText('C', Math.min(xEnd - 12, cutX + 5), 26);
+      }
+
+      // Event Nodes
+      events.forEach((ev) => {
+        const [x, y] = coords(ev.proc, ev.t);
+        let fill = '#ffffff';
+        let stroke = '#94a3b8';
+        let radius = 4.2;
+
+        if (coneMode && focusEv) {
+          if (ev.id === focusEv.id) {
+            fill = '#090d16';
+            stroke = '#090d16';
+            radius = 6;
+            ctx.fillStyle = 'rgba(15, 98, 254, 0.16)';
+            ctx.beginPath();
+            ctx.arc(x, y, 13, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (focusEv.past.has(ev.id)) {
+            fill = '#0f62fe';
+            stroke = '#0f62fe';
+            radius = 4.8;
+          } else if (focusEv.future.has(ev.id)) {
+            fill = '#0891b2';
+            stroke = '#0891b2';
+            radius = 4.8;
+          } else {
+            fill = '#ffffff';
+            stroke = '#cbd5e1';
+            radius = 3.6;
+          }
+        } else if (ev.t <= simTime) {
+          fill = ev.kind === 'recv' ? '#0f62fe' : '#090d16';
+          stroke = fill;
+        }
+
+        ctx.fillStyle = fill;
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 1.5;
+
+        if (ev.kind === 'local') {
+          const s = radius * 1.65;
+          ctx.fillRect(x - s / 2, y - s / 2, s, s);
+          ctx.strokeRect(x - s / 2, y - s / 2, s, s);
+        } else {
+          ctx.beginPath();
+          ctx.arc(x, y, radius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+      });
+
+      updateReadout();
+    }
+
+    function tick(ts: number) {
+      rafId = 0;
+      if (!playing || !visible || hoveredEventId !== null) return;
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min((ts - lastTs) / 1000, 0.05);
+      lastTs = ts;
+
+      simTime += dt * 0.135;
+      if (simTime > 1.02) simTime = 0.04;
+      draw();
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function scheduleTick() {
+      if (playing && visible && hoveredEventId === null && !rafId) {
+        lastTs = 0;
+        rafId = requestAnimationFrame(tick);
+      }
+    }
+
+    function setPlaying(next: boolean) {
+      playing = next;
+      if (btnToggle) {
+        btnToggle.textContent = playing ? 'Pause' : 'Play';
+        btnToggle.dataset.active = String(playing);
+      }
+      if (playing) scheduleTick();
+      else if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    }
+
+    // Pointer hover hit-testing for live Causal Cone inspection
+    const onPointerMove = (e: PointerEvent) => {
+      const rect = canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      let bestId: number | null = null;
+      let bestDist = 18;
+
+      events.forEach((ev) => {
+        const [x, y] = coords(ev.proc, ev.t);
+        const d = Math.hypot(mx - x, my - y);
+        if (d < bestDist) {
+          bestDist = d;
+          bestId = ev.id;
+        }
+      });
+
+      if (bestId !== hoveredEventId) {
+        hoveredEventId = bestId;
+        draw();
+        if (hoveredEventId === null) scheduleTick();
+      }
+    };
+
+    const onPointerLeave = () => {
+      if (hoveredEventId !== null) {
+        hoveredEventId = null;
+        draw();
+        scheduleTick();
+      }
+    };
+
+    canvas.addEventListener('pointermove', onPointerMove);
+    canvas.addEventListener('pointerleave', onPointerLeave);
+
+    btnToggle?.addEventListener('click', () => setPlaying(!playing));
+    btnStep?.addEventListener('click', () => {
+      setPlaying(false);
+      const nextEv = events.find((ev) => ev.t > simTime + 0.005);
+      simTime = nextEv ? nextEv.t + 0.002 : 0.04;
+      draw();
+    });
+    btnSeed?.addEventListener('click', () => {
+      seedIdx = (seedIdx + 1) % SEEDS.length;
+      buildModel(SEEDS[seedIdx]);
+      if (!playing) simTime = 0.96;
+      draw();
+    });
+
+    const io = new IntersectionObserver((entries) => {
+      visible = entries[0]?.isIntersecting ?? true;
+      if (visible) scheduleTick();
+    });
+    io.observe(canvas);
+
+    window.addEventListener('resize', resize);
+
+    buildModel(SEEDS[0]);
+    resize();
+    setPlaying(!reducedMedia.matches);
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        if (rafId) cancelAnimationFrame(rafId);
+        io.disconnect();
+        window.removeEventListener('resize', resize);
+      },
+      { once: true }
+    );
+  }
+
+  document.addEventListener('astro:page-load', setupInstrument);
+</script>
