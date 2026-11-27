@@ -1,102 +1,104 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CoverCurtain from '../components/CoverCurtain.astro';
+import LabEmblem from '../components/LabEmblem.astro';
 import GlyphTile from '../components/GlyphTile.astro';
-import ArrowSwap from '../components/ArrowSwap.astro';
 import Footer from '../components/Footer.astro';
 import { site } from '../data/site';
 
-const totalCount = site.sections.reduce((acc, s) => acc + s.items.length, 0);
+const notesSec = site.sections.find((s) => s.id === 'notes')!;
+const researchSec = site.sections.find((s) => s.id === 'research')!;
+const projectsSec = site.sections.find((s) => s.id === 'projects')!;
 ---
 
-<BaseLayout title={site.name} description={site.description} skipHref="#indice" skipLabel="Skip to directory">
+<BaseLayout title={site.name} description={site.description} skipHref="#main-content" skipLabel="Skip to content">
   <CoverCurtain />
 
   <main id="main-content">
-    <section class="band band-tinted" id="indice" aria-labelledby="index-title">
-      <div class="frame">
-        <span class="crosshair ch-tl" aria-hidden="true"></span>
-        <span class="crosshair ch-tr" aria-hidden="true"></span>
-        <span class="crosshair ch-bl" aria-hidden="true"></span>
-        <span class="crosshair ch-br" aria-hidden="true"></span>
+    <div class="lab-column">
+      <!-- Editorial Opening (Ink & Switch Minimalist Proportions) -->
+      <header class="lab-intro" data-reveal>
+        <a href="#inicio" class="lab-wordmark">
+          <LabEmblem size={24} />
+          <span>{site.name}</span>
+        </a>
 
-        <header class="directory-head" data-reveal>
-          <div class="directory-title-group">
-            <span class="directory-kicker">
-              <span class="sq-pixel" aria-hidden="true"></span>
-              <span>Index // 01 — 03</span>
-            </span>
-            <h2 id="index-title">Notes, Research &amp; Projects</h2>
-          </div>
+        <p class="lab-lead">
+          Research and development in theoretical computer science and systems engineering.
+        </p>
 
-          <div class="filter-group" role="toolbar" aria-label="Filter index sections" data-filter-group>
-            <span class="filter-pill-bg" data-filter-bg aria-hidden="true"></span>
-            <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">
-              All<span>[{String(totalCount).padStart(2, '0')}]</span>
-            </button>
-            {site.sections.map((sec) => (
-              <button type="button" class="filter-btn" data-filter={sec.id} aria-pressed="false">
-                {sec.title}<span>[{String(sec.items.length).padStart(2, '0')}]</span>
-              </button>
-            ))}
-          </div>
-        </header>
+        <p class="lab-subcopy">
+          {site.about[0]} {site.about[1]}
+        </p>
+      </header>
 
-        {site.sections.map((sec) => (
-          <section
-            class="section-block"
-            id={sec.id}
-            data-section-id={sec.id}
-            aria-labelledby={`sec-heading-${sec.id}`}
-          >
-            <aside class="section-rail">
-              <div class="section-rail-sticky" data-reveal>
-                <div class="rail-top">
-                  <span class="rail-num">{sec.number}</span>
-                  <span class="rail-count">[{String(sec.items.length).padStart(2, '0')}]</span>
-                </div>
-                <h3 id={`sec-heading-${sec.id}`}>{sec.title}</h3>
-                <div class="rail-rule" aria-hidden="true"></div>
+      <!-- Notes -->
+      <section class="lab-section" id="notes" aria-labelledby="heading-notes" data-reveal>
+        <h2 id="heading-notes">{notesSec.title}</h2>
+        <ul class="writing-list">
+          {notesSec.items.map((item) => (
+            <li class="writing-item">
+              <GlyphTile kind={item.glyph} size={20} />
+              <div class="writing-body">
+                {item.href ? (
+                  <a href={item.href} class="writing-title">{item.title}</a>
+                ) : (
+                  <span class="writing-title writing-title-plain">{item.title}</span>
+                )}
+                {item.status && (
+                  <div class="writing-tag-row">
+                    <span>{item.status}</span>
+                  </div>
+                )}
               </div>
-            </aside>
+            </li>
+          ))}
+        </ul>
+      </section>
 
-            <ol class="rows-list">
-              {sec.items.map((item, idx) => {
-                const code = `${sec.number}.${idx + 1}`;
-                const delay = `${Math.min(idx * 45, 180)}ms`;
-                return (
-                  <li class="row-item" data-reveal style={`--reveal-delay: ${delay}`}>
-                    {item.href ? (
-                      <a class="row-surface" href={item.href}>
-                        <GlyphTile kind={item.glyph} />
-                        <span class="row-code">{code}</span>
-                        <span class="row-title">{item.title}</span>
-                        <span class="row-meta">
-                          {item.status && <span class="status-tag">{item.status}</span>}
-                          <span class="action-cta">
-                            <span>Open</span>
-                            <ArrowSwap dir="right" />
-                          </span>
-                        </span>
-                      </a>
-                    ) : (
-                      <div class="row-surface">
-                        <GlyphTile kind={item.glyph} />
-                        <span class="row-code">{code}</span>
-                        <span class="row-title">{item.title}</span>
-                        <span class="row-meta" aria-hidden="true">
-                          <span class="pending-dot" />
-                        </span>
-                      </div>
-                    )}
-                  </li>
-                );
-              })}
-            </ol>
-          </section>
-        ))}
-      </div>
-    </section>
+      <!-- Research -->
+      <section class="lab-section" id="research" aria-labelledby="heading-research" data-reveal>
+        <h2 id="heading-research">{researchSec.title}</h2>
+        <ul class="writing-list">
+          {researchSec.items.map((item) => (
+            <li class="writing-item">
+              <GlyphTile kind={item.glyph} size={20} />
+              <div class="writing-body">
+                {item.href ? (
+                  <a href={item.href} class="writing-title">{item.title}</a>
+                ) : (
+                  <span class="writing-title writing-title-plain">{item.title}</span>
+                )}
+                {item.status && (
+                  <div class="writing-tag-row">
+                    <span>{item.status}</span>
+                  </div>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <!-- Projects (2-Column Borderless Icon+Title Layout) -->
+      <section class="lab-section" id="projects" aria-labelledby="heading-projects" data-reveal>
+        <h2 id="heading-projects">{projectsSec.title}</h2>
+        <ul class="projects-grid">
+          {projectsSec.items.map((item) => (
+            <li class="project-entry">
+              <GlyphTile kind={item.glyph} size={22} />
+              <div>
+                {item.href ? (
+                  <a href={item.href} class="project-name">{item.title}</a>
+                ) : (
+                  <span class="project-name">{item.title}</span>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
   </main>
 
   <Footer current="home" topTarget="#inicio" />

@@ -1,65 +1,62 @@
 ---
+import GlyphTile from './GlyphTile.astro';
 import { site } from '../data/site';
 
 interface Props {
   current?: 'home' | 'notes' | 'research' | 'projects' | 'about';
   topTarget?: string;
+  narrow?: boolean;
 }
 
-const { current = 'home', topTarget = '#inicio' } = Astro.props;
+const { current = 'home', topTarget = '#inicio', narrow = true } = Astro.props;
 const isHome = current === 'home';
-const homeHref = isHome ? '#inicio' : '/index.html#inicio';
 const sectionBase = isHome ? '' : '/index.html';
 ---
 
-<footer class="carbon-footer">
-  <div class="footer-frame">
-    <div class="footer-grid">
-      <div class="footer-col">
-        <a href={homeHref} class="footer-brand">
-          <svg width="20" height="20" viewBox="0 0 64 64" aria-hidden="true">
-            <rect width="64" height="64" fill="#090D16" />
-            <rect x="5" y="5" width="54" height="54" fill="none" stroke="#334155" stroke-width="2.5" />
-            <path d="M20 18v28M20 32h22" fill="none" stroke="#0F62FE" stroke-width="4.5" stroke-linecap="square" />
-            <circle cx="44" cy="32" r="4.5" fill="#FFFFFF" />
-          </svg>
-          <span>{site.name}</span>
-        </a>
-        <p class="footer-desc">
-          Research and development laboratory in theoretical computer science and systems engineering · {site.location}.
-        </p>
-      </div>
-
-      <div class="footer-col">
-        <h2 class="footer-heading">Index</h2>
-        <ul class="footer-list">
-          {site.sections.map((sec) => (
-            <li>
-              <a href={`${sectionBase}#${sec.id}`}>
-                <span>{sec.number}</span>
-                <span>{sec.title}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      <div class="footer-col">
-        <h2 class="footer-heading">Laboratory</h2>
-        <ul class="footer-list">
-          <li><a href="/about.html">About</a></li>
-          {site.contact.github && <li><a href={site.contact.github}>GitHub ↗</a></li>}
-          {site.contact.email && <li><a href={`mailto:${site.contact.email}`}>{site.contact.email}</a></li>}
-        </ul>
-      </div>
+<footer class:list={['editorial-footer', { 'editorial-footer-wide': !narrow }]}>
+  <div class="editorial-footer-grid">
+    <div class="footer-group">
+      <h2 class="footer-micro-head">Sections</h2>
+      <ul class="footer-micro-list">
+        <li>
+          <GlyphTile kind="waveform" size={14} />
+          <a href={`${sectionBase}#notes`}>Notes</a>
+        </li>
+        <li>
+          <GlyphTile kind="topos" size={14} />
+          <a href={`${sectionBase}#research`}>Research</a>
+        </li>
+        <li>
+          <GlyphTile kind="prism" size={14} />
+          <a href={`${sectionBase}#projects`}>Projects</a>
+        </li>
+      </ul>
     </div>
 
-    <div class="footer-bottom">
-      <span>© <span data-current-year>2026</span> {site.name}</span>
-      <a href={topTarget} class="footer-top-btn" aria-label="Back to top">
-        <span>Back to top</span>
-        <span aria-hidden="true">↑</span>
-      </a>
+    <div class="footer-group">
+      <h2 class="footer-micro-head">Laboratory</h2>
+      <ul class="footer-micro-list">
+        <li><a href="/about.html">About {site.name}</a></li>
+        {site.contact.email && (
+          <li>
+            Say <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
+          </li>
+        )}
+        {site.contact.github && (
+          <li>
+            Code at <a href={site.contact.github}>GitHub↗</a>
+          </li>
+        )}
+        <li><a href={topTarget}>Back to top ↑</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-group">
+      <h2 class="footer-micro-head">Colophon</h2>
+      <p class="footer-colophon">
+        Independent theoretical computer science and systems engineering R&amp;D in {site.location}. ©{' '}
+        <span data-current-year>2026</span> {site.name}.
+      </p>
     </div>
   </div>
 </footer>

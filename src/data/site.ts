@@ -59,7 +59,7 @@ export const site = {
         {
           title: 'Turing degrees and subtoposes',
           glyph: 'topos',
-          href: '/research/grados-de-turing-y-subtopos.html',
+          // href: '/research/grados-de-turing-y-subtopos.html',
           status: 'Draft'
         },
         { title: 'Relative hypercomputation: MH and Kerr', glyph: 'spacetime' },

@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Masthead from '../components/Masthead.astro';
+import LabEmblem from '../components/LabEmblem.astro';
 import Footer from '../components/Footer.astro';
 import { site } from '../data/site';
 ---
@@ -12,69 +13,49 @@ import { site } from '../data/site';
   skipHref="#about-main"
   skipLabel="Skip to content"
 >
-  <Masthead current="about" relPrefix="./" />
+  <Masthead current="about" />
 
   <main id="about-main">
-    <section class="band band-tinted">
-      <div class="frame">
-        <span class="crosshair ch-tl" aria-hidden="true"></span>
-        <span class="crosshair ch-tr" aria-hidden="true"></span>
-        <span class="crosshair ch-bl" aria-hidden="true"></span>
-        <span class="crosshair ch-br" aria-hidden="true"></span>
+    <div class="about-column" data-reveal>
+      <a href="/index.html" class="lab-wordmark">
+        <LabEmblem size={24} />
+        <span>{site.name}</span>
+      </a>
 
-        <header class="about-header" data-reveal>
-          <h1>About</h1>
-          <span class="about-kicker">Laboratory Profile</span>
-        </header>
+      <h1>About</h1>
 
-        <div class="about-body-grid">
-          <div class="about-prose-cell" data-reveal style="--reveal-delay: 60ms">
-            {site.about.map((paragraph) => (
-              <p>{paragraph}</p>
-            ))}
-          </div>
+      {site.about.map((paragraph) => (
+        <p>{paragraph}</p>
+      ))}
 
-          <aside class="about-spec-cell" aria-label="Laboratory specifications" data-reveal style="--reveal-delay: 110ms">
-            <div class="spec-head">Specification</div>
-            <dl class="spec-table">
-              <div>
-                <dt>Organization</dt>
-                <dd>{site.name}</dd>
-              </div>
-              <div>
-                <dt>Type</dt>
-                <dd>Research &amp; Development</dd>
-              </div>
-              <div>
-                <dt>Scope</dt>
-                <dd>Theoretical CS · Systems</dd>
-              </div>
-              <div>
-                <dt>Location</dt>
-                <dd>{site.location}</dd>
-              </div>
-              <div>
-                <dt>Sections</dt>
-                <dd>Notes / Research / Projects</dd>
-              </div>
-              {site.contact.github && (
-                <div>
-                  <dt>GitHub</dt>
-                  <dd><a href={site.contact.github}>{site.contact.github}</a></dd>
-                </div>
-              )}
-              {site.contact.email && (
-                <div>
-                  <dt>Contact</dt>
-                  <dd><a href={`mailto:${site.contact.email}`}>{site.contact.email}</a></dd>
-                </div>
-              )}
-            </dl>
-          </aside>
+      <dl class="about-facts">
+        <div>
+          <dt>Focus</dt>
+          <dd>Theoretical CS · Systems Engineering</dd>
         </div>
-      </div>
-    </section>
+        <div>
+          <dt>Location</dt>
+          <dd>{site.location}</dd>
+        </div>
+        <div>
+          <dt>Sections</dt>
+          <dd>Notes, Research, Projects</dd>
+        </div>
+        {site.contact.github && (
+          <div>
+            <dt>Code</dt>
+            <dd><a href={site.contact.github}>GitHub↗</a></dd>
+          </div>
+        )}
+        {site.contact.email && (
+          <div>
+            <dt>Contact</dt>
+            <dd><a href={`mailto:${site.contact.email}`}>{site.contact.email}</a></dd>
+          </div>
+        )}
+      </dl>
+    </div>
   </main>
 
-  <Footer current="about" relPrefix="./" topTarget="#contenido" />
+  <Footer current="about" topTarget="#contenido" />
 </BaseLayout>
