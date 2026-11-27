@@ -23,9 +23,9 @@ npm run preview
 
 - `src/data/site.ts`: configuración sobria del laboratorio, perfil `About`, contacto opcional y catálogo de las tres secciones (`Notes`, `Research`, `Projects`).
 - `src/components/`:
-  - `Masthead.astro`: cabecera fija translúcida con indicador deslizante en hover y soporte de View Transitions (`ClientRouter`).
-  - `CausalTraceCanvas.astro`: instrumento interactivo en Canvas HiDPI a 60 fps de posets causales y cortes consistentes de Lamport con inspección en tiempo real de conos causales ($\downarrow e$ / $\uparrow e$) al pasar el cursor sobre cualquier evento.
-  - `GlyphTile.astro` y `ArrowSwap.astro`: iconografía esquemática geométrica y micro-interacciones cinéticas de doble flecha enmascarada.
+  - `CoverCurtain.astro`: portada a pantalla completa (`100svh`) en blanco arquitectónico frío (`#F4F6FA`) estilo *Ink & Switch* invertido (texto a la izquierda, espacio visual modular a la derecha en `public/cover-figure.jpg`), que al hacer scroll sube como cortina y transforma su franja inferior de `60px` en la barra de navegación translúcida fija.
+  - `Masthead.astro`: cabecera fija translúcida para páginas interiores (`About` y artículos) con cápsula cuadrada deslizante en hover.
+  - `GlyphTile.astro` y `ArrowSwap.astro`: iconografía esquemática geométrica cuadrada y micro-interacciones cinéticas de doble flecha enmascarada.
   - `FormalBlock.astro` y `DiagramFigure.astro`: entornos matemáticos (`Definition`, `Theorem`, `Lemma`, `Invariant`, `Proof` con `∎`) y figuras interactivas aisladas en `iframe`.
   - `Footer.astro`: pie arquitectónico de alto contraste.
 - `src/pages/research/grados-de-turing-y-subtopos.mdx`: plantilla de autoría en MDX con ecuaciones LaTeX compiladas estáticamente con KaTeX, barra de progreso de lectura, índice lateral con *scroll-spy* activo y bloques de código con copiado instantáneo.

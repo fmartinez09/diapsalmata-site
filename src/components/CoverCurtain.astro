@@ -1,0 +1,172 @@
+---
+import ArrowSwap from './ArrowSwap.astro';
+import { site } from '../data/site';
+---
+
+<header class="cover-curtain" id="cover-curtain" data-cover-curtain>
+  <!-- Upper 100svh - 60px Full-Bleed Off-White Architectural Cover -->
+  <div class="cover-stage-wrap">
+    <div class="cover-grid-lines" aria-hidden="true">
+      <div class="cover-rail-guide">
+        <span class="crosshair ch-tl"></span>
+        <span class="crosshair ch-tr"></span>
+        <span class="crosshair ch-bl"></span>
+        <span class="crosshair ch-br"></span>
+      </div>
+    </div>
+
+    <div class="cover-stage-inner" data-cover-inner>
+      <!-- Left Column: Inverse Ink & Switch Editorial & Square Y2K Identity -->
+      <div class="cover-left">
+        <div class="cover-brand-row">
+          <span class="cover-monogram">
+            <svg class="brand-mark-svg" viewBox="0 0 64 64" aria-hidden="true">
+              <rect width="64" height="64" fill="#090D16" />
+              <rect x="5" y="5" width="54" height="54" fill="none" stroke="#1E293B" stroke-width="2" />
+              <path class="mark-arm" d="M20 18v28M20 32h22" fill="none" stroke="#0F62FE" stroke-width="4.5" stroke-linecap="square" />
+              <rect class="mark-dot" x="40" y="28" width="8" height="8" fill="#FFFFFF" />
+            </svg>
+            <span class="cover-brand-name">{site.name}</span>
+          </span>
+          <span class="cover-coord">[ 00 ]</span>
+        </div>
+
+        <div class="cover-copy-block">
+          <h1 class="cover-statement">
+            {site.statement}
+          </h1>
+
+          <nav class="cover-jump-strip" aria-label="Quick section jump">
+            {site.sections.map((sec) => (
+              <a href={`#${sec.id}`} class="cover-jump-cell">
+                <span class="jump-num">{sec.number}</span>
+                <span class="jump-label">{sec.title}</span>
+                <ArrowSwap dir="down" />
+              </a>
+            ))}
+            <a href="/about.html" class="cover-jump-cell cover-jump-secondary">
+              <span class="jump-label">About</span>
+              <ArrowSwap dir="right" />
+            </a>
+          </nav>
+        </div>
+
+        <div class="cover-meta-bar">
+          <span class="sq-pixel" aria-hidden="true"></span>
+          <span>{site.location}</span>
+          <span class="meta-slash" aria-hidden="true">/</span>
+          <span>Notes · Research · Projects</span>
+        </div>
+      </div>
+
+      <!-- Right Column: Modular Visual / Figure Stage -->
+      <div class="cover-right">
+        <figure class="cover-visual-slot">
+          <span class="corner-tick ct-tl" aria-hidden="true"></span>
+          <span class="corner-tick ct-tr" aria-hidden="true"></span>
+          <span class="corner-tick ct-bl" aria-hidden="true"></span>
+          <span class="corner-tick ct-br" aria-hidden="true"></span>
+
+          <div class="cover-image-mat">
+            <img
+              src="/cover-figure.jpg"
+              alt="Marble sculpture with a reflective cobalt-blue sphere"
+              width="720"
+              height="712"
+              decoding="async"
+              fetchpriority="high"
+            />
+          </div>
+        </figure>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom 60px Edge: Morphs smoothly into the Translucent Frosted Navbar on Scroll -->
+  <div class="cover-dock-bar" data-dock-bar data-docked="false">
+    <!-- Cover State: Minimal Centered Downward Chevron (like Ink & Switch) -->
+    <a href="#indice" class="cover-chevron-cue" data-cover-cue aria-label="Scroll to directory">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true">
+        <path d="M5 9l7 7 7-7" />
+      </svg>
+    </a>
+
+    <!-- Docked State: Translucent Frosted Masthead -->
+    <div class="masthead-frame dock-masthead-inner" data-dock-nav>
+      <a href="#inicio" class="brand">
+        <svg class="brand-mark-svg" viewBox="0 0 64 64" aria-hidden="true">
+          <rect width="64" height="64" fill="#090D16" />
+          <rect x="5" y="5" width="54" height="54" fill="none" stroke="#1E293B" stroke-width="2" />
+          <path class="mark-arm" d="M20 18v28M20 32h22" fill="none" stroke="#0F62FE" stroke-width="4.5" stroke-linecap="square" />
+          <rect class="mark-dot" x="40" y="28" width="8" height="8" fill="#FFFFFF" />
+        </svg>
+        <span class="brand-word">{site.name}</span>
+      </a>
+
+      <nav class="nav-track" aria-label="Main navigation" data-sliding-nav>
+        <span class="nav-pill" data-nav-pill aria-hidden="true"></span>
+        {site.sections.map((sec) => (
+          <a href={`#${sec.id}`}>
+            <span class="nav-num">{sec.number}</span>
+            <span>{sec.title}</span>
+          </a>
+        ))}
+        <a href="/about.html">
+          <span>About</span>
+        </a>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<script>
+  function setupCoverCurtain() {
+    const curtain = document.querySelector('[data-cover-curtain]') as HTMLElement | null;
+    if (!curtain || curtain.dataset.bound === 'true') return;
+    curtain.dataset.bound = 'true';
+
+    const inner = curtain.querySelector('[data-cover-inner]') as HTMLElement | null;
+    const dockBar = curtain.querySelector('[data-dock-bar]') as HTMLElement | null;
+
+    let rafId = 0;
+
+    const syncScroll = () => {
+      rafId = 0;
+      const dockHeight = 60;
+      const travel = Math.max(1, curtain.offsetHeight - dockHeight);
+      const raw = Math.min(1, Math.max(0, window.scrollY / travel));
+
+      if (inner) {
+        inner.style.pointerEvents = raw > 0.85 ? 'none' : '';
+      }
+
+      // Cross-morph bottom 60px bar from Cover Cue -> Translucent Frosted Navbar
+      if (dockBar) {
+        const navMorph = Math.min(1, Math.max(0, (raw - 0.52) / 0.38));
+        dockBar.style.setProperty('--dock-morph', navMorph.toFixed(3));
+        dockBar.dataset.docked = raw >= 0.72 ? 'true' : 'false';
+      }
+    };
+
+    const onScroll = () => {
+      if (!rafId) rafId = requestAnimationFrame(syncScroll);
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+
+    syncScroll();
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        if (rafId) cancelAnimationFrame(rafId);
+        window.removeEventListener('scroll', onScroll);
+        window.removeEventListener('resize', onScroll);
+      },
+      { once: true }
+    );
+  }
+
+  document.addEventListener('astro:page-load', setupCoverCurtain);
+</script>

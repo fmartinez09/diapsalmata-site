@@ -3,12 +3,11 @@ import { site } from '../data/site';
 
 interface Props {
   current?: 'home' | 'notes' | 'research' | 'projects' | 'about';
-  relPrefix?: string;
 }
 
 const { current = 'home' } = Astro.props;
 const isHome = current === 'home';
-const homeHref = isHome ? '#inicio' : '/index.html#inicio';
+const homeHref = isHome ? '#inicio' : '/index.html';
 const sectionBase = isHome ? '' : '/index.html';
 const aboutHref = '/about.html';
 ---
@@ -20,7 +19,7 @@ const aboutHref = '/about.html';
         <rect width="64" height="64" fill="#090D16" />
         <rect x="5" y="5" width="54" height="54" fill="none" stroke="#1E293B" stroke-width="2" />
         <path class="mark-arm" d="M20 18v28M20 32h22" fill="none" stroke="#0F62FE" stroke-width="4.5" stroke-linecap="square" />
-        <circle class="mark-dot" cx="44" cy="32" r="4.5" fill="#FFFFFF" />
+        <rect class="mark-dot" x="40" y="28" width="8" height="8" fill="#FFFFFF" />
       </svg>
       <span class="brand-word">{site.name}</span>
     </a>

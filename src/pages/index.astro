@@ -1,7 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Masthead from '../components/Masthead.astro';
-import CausalTraceCanvas from '../components/CausalTraceCanvas.astro';
+import CoverCurtain from '../components/CoverCurtain.astro';
 import GlyphTile from '../components/GlyphTile.astro';
 import ArrowSwap from '../components/ArrowSwap.astro';
 import Footer from '../components/Footer.astro';
@@ -10,66 +9,24 @@ import { site } from '../data/site';
 const totalCount = site.sections.reduce((acc, s) => acc + s.items.length, 0);
 ---
 
-<BaseLayout title={site.name} description={site.description} skipHref="#indice" skipLabel="Skip to index">
-  <Masthead current="home" relPrefix="./" />
+<BaseLayout title={site.name} description={site.description} skipHref="#indice" skipLabel="Skip to directory">
+  <CoverCurtain />
 
-  <main>
-    <!-- Hero Architectural Split Band -->
-    <section class="band" aria-label="Laboratory overview">
+  <main id="main-content">
+    <section class="band band-tinted" id="indice" aria-labelledby="index-title">
       <div class="frame">
         <span class="crosshair ch-tl" aria-hidden="true"></span>
         <span class="crosshair ch-tr" aria-hidden="true"></span>
         <span class="crosshair ch-bl" aria-hidden="true"></span>
         <span class="crosshair ch-br" aria-hidden="true"></span>
 
-        <div class="hero-grid">
-          <div class="hero-copy-cell">
-            <div class="hero-eyebrow" data-reveal style="--reveal-delay: 0ms">
-              <span class="eyebrow-signal">
-                <span class="signal-dot" aria-hidden="true"></span>
-                <span>{site.name}</span>
-              </span>
-              <span>01 — 03</span>
-            </div>
-
-            <h1 class="hero-statement" data-reveal style="--reveal-delay: 60ms">
-              {site.statement}
-            </h1>
-
-            <div class="hero-bottom" data-reveal style="--reveal-delay: 120ms">
-              <div class="hero-actions">
-                <a href="#indice" class="btn-primary">
-                  <span>Explore index</span>
-                  <ArrowSwap dir="down" />
-                </a>
-                <a href="/about.html" class="btn-ghost">
-                  <span>About</span>
-                  <ArrowSwap dir="right" />
-                </a>
-              </div>
-
-              <div class="hero-meta-strip">
-                <span>{site.location}</span>
-                <span class="dot-sep" aria-hidden="true"></span>
-                <span>Notes / Research / Projects</span>
-              </div>
-            </div>
-          </div>
-
-          <CausalTraceCanvas />
-        </div>
-      </div>
-    </section>
-
-    <!-- Architectural Sticky-Rail Index -->
-    <section class="band band-tinted" id="indice" aria-labelledby="index-title">
-      <div class="frame">
-        <span class="crosshair ch-bl" aria-hidden="true"></span>
-        <span class="crosshair ch-br" aria-hidden="true"></span>
-
-        <div class="index-toolbar">
-          <div class="index-toolbar-label">
-            <span id="index-title">Index</span>
+        <header class="directory-head" data-reveal>
+          <div class="directory-title-group">
+            <span class="directory-kicker">
+              <span class="sq-pixel" aria-hidden="true"></span>
+              <span>Index // 01 — 03</span>
+            </span>
+            <h2 id="index-title">Notes, Research &amp; Projects</h2>
           </div>
 
           <div class="filter-group" role="toolbar" aria-label="Filter index sections" data-filter-group>
@@ -83,7 +40,7 @@ const totalCount = site.sections.reduce((acc, s) => acc + s.items.length, 0);
               </button>
             ))}
           </div>
-        </div>
+        </header>
 
         {site.sections.map((sec) => (
           <section
@@ -142,5 +99,5 @@ const totalCount = site.sections.reduce((acc, s) => acc + s.items.length, 0);
     </section>
   </main>
 
-  <Footer current="home" relPrefix="./" topTarget="#inicio" />
+  <Footer current="home" topTarget="#inicio" />
 </BaseLayout>
