@@ -9,7 +9,11 @@
   body {
     margin: 0;
     background: #ffffff;
-    color: #0b132b;
+    background-image:
+      linear-gradient(to right, rgba(20, 71, 230, 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(20, 71, 230, 0.05) 1px, transparent 1px);
+    background-size: 32px 32px;
+    color: #071024;
     font: 12px/1.4 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     display: flex;
     flex-direction: column;
@@ -34,9 +38,9 @@
     justify-content: space-between;
     gap: 8px 12px;
     padding: 9px 14px;
-    border-top: 1px solid #e4eaf3;
-    background: #fcfdff;
-    color: #6e7d96;
+    border-top: 1px solid rgba(20, 71, 230, 0.14);
+    background: #f4f7fc;
+    color: #5c6f8f;
     font-size: 11.5px;
   }
   .btn-group {
@@ -45,7 +49,7 @@
   }
   button {
     font: inherit;
-    color: #0b132b;
+    color: #071024;
     background: transparent;
     border: 0;
     padding: 2px 0;
@@ -61,14 +65,14 @@
     text-decoration-color: #1447e6;
   }
   .edge {
-    stroke: #cbd5e1;
+    stroke: #c4d0e3;
     stroke-width: 1.35;
     fill: none;
     transition: stroke 0.22s ease, stroke-width 0.22s ease;
   }
   .edge.active {
     stroke: #1447e6;
-    stroke-width: 1.9;
+    stroke-width: 1.95;
   }
   .bisim {
     stroke: #1447e6;
@@ -78,12 +82,12 @@
     transition: opacity 0.22s ease;
   }
   .show-bisim .bisim { opacity: 0.35; }
-  .show-bisim .bisim.witness-active { opacity: 1; stroke-width: 1.8; }
+  .show-bisim .bisim.witness-active { opacity: 1; stroke-width: 1.85; }
   .node-group { cursor: pointer; }
   .state {
-    fill: #ffffff;
-    stroke: #0b132b;
-    stroke-width: 1.35;
+    fill: #f4f7fc;
+    stroke: #071024;
+    stroke-width: 1.4;
     transition: fill 0.2s ease, stroke 0.2s ease;
   }
   .node-group:hover .state { stroke: #1447e6; }
@@ -92,23 +96,23 @@
     stroke: #1447e6;
   }
   .lbl {
-    fill: #0b132b;
+    fill: #071024;
     font-size: 12px;
-    font-weight: 500;
+    font-weight: 550;
     pointer-events: none;
     transition: fill 0.2s ease;
   }
   .node-group.current .lbl { fill: #ffffff; }
   .act {
-    fill: #6e7d96;
+    fill: #5c6f8f;
     font-size: 11px;
     transition: fill 0.2s ease;
   }
   .act.active { fill: #1447e6; font-weight: 600; }
   .sys-lbl {
-    fill: #6e7d96;
+    fill: #5c6f8f;
     font-size: 10.5px;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
   }
 </style>
@@ -118,7 +122,7 @@
     <svg viewBox="0 0 540 198" role="img" aria-label="Interactive transition diagram between two finite state models">
       <defs>
         <marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
-          <path d="M0,1 L7,4 L0,7 Z" fill="#cbd5e1"/>
+          <path d="M0,1 L7,4 L0,7 Z" fill="#c4d0e3"/>
         </marker>
         <marker id="arr-blue" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
           <path d="M0,1 L7,4 L0,7 Z" fill="#1447e6"/>

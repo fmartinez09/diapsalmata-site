@@ -37,12 +37,23 @@ const subtitleText =
   <Masthead current={frontmatter.sectionId} />
 
   <main id="article-body">
-    <div class="essay-shell">
-      <header class="essay-header" data-reveal>
+    <header class="subpage-chamber" data-cobalt-chamber>
+      <div class="subpage-chamber-inner" data-reveal>
+        <div class="subpage-kicker">
+          <a href={`/index.html#${frontmatter.sectionId}`}>{frontmatter.category}</a>
+          {frontmatter.status && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>{frontmatter.status}</span>
+            </>
+          )}
+        </div>
         <h1>{frontmatter.title}</h1>
-        <p class="essay-subtitle">{subtitleText}</p>
-      </header>
+        <p class="subpage-subtitle">{subtitleText}</p>
+      </div>
+    </header>
 
+    <div class="essay-shell">
       <div class="essay-grid">
         <article class="essay-prose">
           {frontmatter.draftNotice && (
@@ -54,10 +65,9 @@ const subtitleText =
           <slot />
         </article>
 
-        <!-- Embark-style Right Margin Attribution & Outline -->
         <aside class="essay-margin" aria-label="Article attribution and outline">
           <a href="/index.html" class="margin-brand">
-            <LabEmblem size={18} />
+            <LabEmblem size={18} tone="cryo" />
             <span>{site.name}</span>
           </a>
 
@@ -67,7 +77,7 @@ const subtitleText =
             {frontmatter.status && <li>{frontmatter.status}</li>}
             {frontmatter.date && <li>{frontmatter.date}</li>}
             {frontmatter.repository && (
-              <li><a href={frontmatter.repository}>Repository↗</a></li>
+              <li><a href={frontmatter.repository}>Repository ↗</a></li>
             )}
           </ul>
 
@@ -80,5 +90,5 @@ const subtitleText =
     </div>
   </main>
 
-  <Footer current={frontmatter.sectionId} topTarget="#articulo" narrow={false} />
+  <Footer current={frontmatter.sectionId} topTarget="#articulo" />
 </BaseLayout>

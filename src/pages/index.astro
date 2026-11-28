@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import CoverCurtain from '../components/CoverCurtain.astro';
-import LabEmblem from '../components/LabEmblem.astro';
+import Masthead from '../components/Masthead.astro';
+import WebGLStage from '../components/WebGLStage.astro';
 import GlyphTile from '../components/GlyphTile.astro';
 import Footer from '../components/Footer.astro';
 import { site } from '../data/site';
@@ -11,93 +11,229 @@ const researchSec = site.sections.find((s) => s.id === 'research')!;
 const projectsSec = site.sections.find((s) => s.id === 'projects')!;
 ---
 
-<BaseLayout title={site.name} description={site.description} skipHref="#main-content" skipLabel="Skip to content">
-  <CoverCurtain />
+<BaseLayout
+  title={site.name}
+  description={site.description}
+  skipHref="#main-content"
+  skipLabel="Skip to content"
+>
+  <WebGLStage />
+  <Masthead current="home" />
 
   <main id="main-content">
-    <div class="lab-column">
-      <!-- Editorial Opening (Ink & Switch Minimalist Proportions) -->
-      <header class="lab-intro" data-reveal>
-        <a href="#inicio" class="lab-wordmark">
-          <LabEmblem size={24} />
-          <span>{site.name}</span>
-        </a>
+    <!-- ACT I: Deep Cryo-Cobalt Opening Chamber -->
+    <section class="cobalt-chamber" data-cobalt-chamber>
+      <div class="chamber-grid">
+        <div class="chamber-copy" data-reveal>
+          <p class="chamber-kicker">
+            <span class="chamber-kicker-line" aria-hidden="true"></span>
+            <span>{site.name} · {site.location}</span>
+          </p>
 
-        <p class="lab-lead">
-          Research and development in theoretical computer science and systems engineering.
-        </p>
+          <h1 class="chamber-title">
+            Theoretical <span class="serif-italic">computer science</span><br />
+            and systems engineering
+          </h1>
 
-        <p class="lab-subcopy">
-          {site.about[0]} {site.about[1]}
-        </p>
-      </header>
+          <p class="chamber-lead">
+            {site.about[0]}
+          </p>
 
-      <!-- Notes -->
-      <section class="lab-section" id="notes" aria-labelledby="heading-notes" data-reveal>
-        <h2 id="heading-notes">{notesSec.title}</h2>
-        <ul class="writing-list">
-          {notesSec.items.map((item) => (
-            <li class="writing-item">
-              <GlyphTile kind={item.glyph} size={20} />
-              <div class="writing-body">
-                {item.href ? (
-                  <a href={item.href} class="writing-title">{item.title}</a>
-                ) : (
-                  <span class="writing-title writing-title-plain">{item.title}</span>
-                )}
-                {item.status && (
-                  <div class="writing-tag-row">
-                    <span>{item.status}</span>
+          <div class="chamber-actions">
+            <a href="#notes" class="btn-ice">
+              <span>Explore Corpus</span>
+              <span aria-hidden="true">↓</span>
+            </a>
+            <a href="/about.html" class="btn-wire">
+              <span>About</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Right 3D Optical Window inside the Cobalt Chamber (Interactive Drag-to-Orbit) -->
+        <div
+          class="chamber-aperture"
+          data-aperture-top
+          role="img"
+          aria-label="Interactive 3D mathematical manifold. Drag to rotate."
+        >
+          <div class="aperture-hud-top">
+            <span>{site.name}</span>
+            <span>WebGL 2</span>
+          </div>
+          <div class="aperture-hud-bot">
+            <span>{site.location}</span>
+            <span>Drag to orbit</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Canonical Section Strip -->
+      <nav class="chamber-index-strip" aria-label="Laboratory sections">
+        {site.sections.map((sec) => (
+          <a href={`#${sec.id}`} class="chamber-strip-link">
+            <span class="strip-left">
+              <span class="strip-num">{sec.number}</span>
+              <span class="strip-title">{sec.title}</span>
+            </span>
+            <span class="strip-count">{sec.items.length}</span>
+          </a>
+        ))}
+      </nav>
+    </section>
+
+    <!-- ACT II: Cold Architectural White Asymmetric Matrix & Sticky 3D Inspector -->
+    <div class="cryo-matrix-wrap">
+      <div class="cryo-matrix">
+        <!-- Left Column: Sober Editorial Corpus -->
+        <div class="corpus-column">
+          <div class="corpus-scope" data-reveal>
+            <span class="corpus-scope-label">{site.name} · {site.location}</span>
+            <p>{site.about[1]}</p>
+          </div>
+
+          <!-- 01 Notes -->
+          <section class="regime-section" id="notes" aria-labelledby="heading-notes" data-reveal>
+            <div class="regime-head">
+              <div class="regime-head-left">
+                <span class="regime-num">{notesSec.number}</span>
+                <h2 class="regime-title" id="heading-notes">{notesSec.title}</h2>
+              </div>
+              <span class="regime-count">{notesSec.items.length} entries</span>
+            </div>
+
+            <ul class="matrix-list">
+              {notesSec.items.map((item, idx) => (
+                <li
+                  class="matrix-row"
+                  tabindex="0"
+                  data-stage-variant={1 + idx}
+                  data-stage-section="01 · Notes"
+                  data-stage-title={item.title}
+                >
+                  <span class="matrix-index">{notesSec.number}.{idx + 1}</span>
+                  <span class="matrix-glyph">
+                    <GlyphTile kind={item.glyph} size={18} />
+                  </span>
+                  <div>
+                    {item.href ? (
+                      <a href={item.href} class="matrix-title">{item.title}</a>
+                    ) : (
+                      <span class="matrix-title">{item.title}</span>
+                    )}
                   </div>
-                )}
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
+                  {item.status ? <span class="matrix-badge">{item.status}</span> : <span />}
+                </li>
+              ))}
+            </ul>
+          </section>
 
-      <!-- Research -->
-      <section class="lab-section" id="research" aria-labelledby="heading-research" data-reveal>
-        <h2 id="heading-research">{researchSec.title}</h2>
-        <ul class="writing-list">
-          {researchSec.items.map((item) => (
-            <li class="writing-item">
-              <GlyphTile kind={item.glyph} size={20} />
-              <div class="writing-body">
-                {item.href ? (
-                  <a href={item.href} class="writing-title">{item.title}</a>
-                ) : (
-                  <span class="writing-title writing-title-plain">{item.title}</span>
-                )}
-                {item.status && (
-                  <div class="writing-tag-row">
-                    <span>{item.status}</span>
+          <!-- 02 Research -->
+          <section class="regime-section" id="research" aria-labelledby="heading-research" data-reveal>
+            <div class="regime-head">
+              <div class="regime-head-left">
+                <span class="regime-num">{researchSec.number}</span>
+                <h2 class="regime-title" id="heading-research">{researchSec.title}</h2>
+              </div>
+              <span class="regime-count">{researchSec.items.length} entries</span>
+            </div>
+
+            <ul class="matrix-list">
+              {researchSec.items.map((item, idx) => (
+                <li
+                  class="matrix-row"
+                  tabindex="0"
+                  data-stage-variant={4 + idx}
+                  data-stage-section="02 · Research"
+                  data-stage-title={item.title}
+                >
+                  <span class="matrix-index">{researchSec.number}.{idx + 1}</span>
+                  <span class="matrix-glyph">
+                    <GlyphTile kind={item.glyph} size={18} />
+                  </span>
+                  <div>
+                    {item.href ? (
+                      <a href={item.href} class="matrix-title">{item.title}</a>
+                    ) : (
+                      <span class="matrix-title">{item.title}</span>
+                    )}
                   </div>
-                )}
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
+                  {item.status ? <span class="matrix-badge">{item.status}</span> : <span />}
+                </li>
+              ))}
+            </ul>
+          </section>
 
-      <!-- Projects (2-Column Borderless Icon+Title Layout) -->
-      <section class="lab-section" id="projects" aria-labelledby="heading-projects" data-reveal>
-        <h2 id="heading-projects">{projectsSec.title}</h2>
-        <ul class="projects-grid">
-          {projectsSec.items.map((item) => (
-            <li class="project-entry">
-              <GlyphTile kind={item.glyph} size={22} />
-              <div>
-                {item.href ? (
-                  <a href={item.href} class="project-name">{item.title}</a>
-                ) : (
-                  <span class="project-name">{item.title}</span>
-                )}
+          <!-- 03 Projects -->
+          <section class="regime-section" id="projects" aria-labelledby="heading-projects" data-reveal>
+            <div class="regime-head">
+              <div class="regime-head-left">
+                <span class="regime-num">{projectsSec.number}</span>
+                <h2 class="regime-title" id="heading-projects">{projectsSec.title}</h2>
               </div>
-            </li>
-          ))}
-        </ul>
-      </section>
+              <span class="regime-count">{projectsSec.items.length} entries</span>
+            </div>
+
+            <ul class="projects-blueprint-grid">
+              {projectsSec.items.map((item, idx) => (
+                <li
+                  class="blueprint-card"
+                  tabindex="0"
+                  data-stage-variant={8 + idx}
+                  data-stage-section="03 · Projects"
+                  data-stage-title={item.title}
+                >
+                  <div class="blueprint-top">
+                    <span class="blueprint-id">{projectsSec.number}.{idx + 1}</span>
+                    <span class="matrix-glyph">
+                      <GlyphTile kind={item.glyph} size={18} />
+                    </span>
+                  </div>
+                  <div>
+                    {item.href ? (
+                      <a href={item.href} class="blueprint-title">{item.title}</a>
+                    ) : (
+                      <span class="blueprint-title">{item.title}</span>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+
+        <!-- Right Column: Sticky Optical Viewport Frame Coupled to Live WebGL 2 Stage -->
+        <aside class="optical-frame" aria-label="Interactive WebGL viewport">
+          <div class="optical-bar-top">
+            <span class="optical-regime-tag" data-optical-regime>01 · Notes</span>
+            <span class="optical-subject" data-optical-subject>Notes</span>
+          </div>
+
+          <div class="optical-window" data-aperture-sticky>
+            <span class="optical-cross tl" aria-hidden="true">+</span>
+            <span class="optical-cross tr" aria-hidden="true">+</span>
+            <span class="optical-cross bl" aria-hidden="true">+</span>
+            <span class="optical-cross br" aria-hidden="true">+</span>
+          </div>
+
+          <div class="optical-bar-bot">
+            <div class="optical-controls">
+              <button
+                type="button"
+                class="optical-btn"
+                data-toggle-projection
+                aria-pressed="false"
+              >
+                Proj: Auto
+              </button>
+              <button type="button" class="optical-btn" data-reset-orbit>
+                Reset
+              </button>
+            </div>
+            <span class="optical-hint">Hover entry · Drag to orbit</span>
+          </div>
+        </aside>
+      </div>
     </div>
   </main>
 

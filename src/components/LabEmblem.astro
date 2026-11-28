@@ -1,26 +1,26 @@
 ---
 interface Props {
   size?: number;
+  tone?: 'cryo' | 'cobalt';
   class?: string;
 }
-const { size = 24, class: className = '' } = Astro.props;
+const { size = 24, tone = 'cryo', class: className = '' } = Astro.props;
 ---
 
 <svg
-  class:list={['emblem-svg', className]}
+  class:list={['emblem-svg', `emblem-${tone}`, className]}
   width={size}
   height={size}
   viewBox="0 0 36 36"
   fill="none"
   aria-hidden="true"
 >
-  <circle class="emblem-sphere" cx="15.5" cy="19.5" r="8.5" fill="#1447E6" />
+  <circle class="emblem-sphere" cx="15.5" cy="19.5" r="8.2" />
   <path
     class="emblem-arc"
     d="M12.5 7.2A12.5 12.5 0 1 1 6.2 25.5"
-    stroke="currentColor"
     stroke-width="1.75"
     stroke-linecap="round"
   />
-  <circle class="emblem-node" cx="26" cy="9.5" r="1.75" fill="currentColor" />
+  <circle class="emblem-node" cx="26" cy="9.5" r="1.85" />
 </svg>

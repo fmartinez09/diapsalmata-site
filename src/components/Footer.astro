@@ -1,62 +1,65 @@
 ---
+import LabEmblem from './LabEmblem.astro';
 import GlyphTile from './GlyphTile.astro';
 import { site } from '../data/site';
 
 interface Props {
   current?: 'home' | 'notes' | 'research' | 'projects' | 'about';
   topTarget?: string;
-  narrow?: boolean;
 }
 
-const { current = 'home', topTarget = '#inicio', narrow = true } = Astro.props;
+const { current = 'home', topTarget = '#inicio' } = Astro.props;
 const isHome = current === 'home';
 const sectionBase = isHome ? '' : '/index.html';
 ---
 
-<footer class:list={['editorial-footer', { 'editorial-footer-wide': !narrow }]}>
-  <div class="editorial-footer-grid">
-    <div class="footer-group">
-      <h2 class="footer-micro-head">Sections</h2>
-      <ul class="footer-micro-list">
+<footer class="site-footer">
+  <div class="footer-grid-frame">
+    <div class="footer-col footer-col-brand">
+      <a href={isHome ? '#inicio' : '/index.html'} class="footer-brand">
+        <LabEmblem size={19} tone="cobalt" />
+        <span>{site.name}</span>
+      </a>
+      <p class="footer-statement">{site.statement}</p>
+    </div>
+
+    <div class="footer-col">
+      <h2 class="footer-head">Sections</h2>
+      <ul class="footer-links">
         <li>
-          <GlyphTile kind="waveform" size={14} />
-          <a href={`${sectionBase}#notes`}>Notes</a>
+          <GlyphTile kind="waveform" size={15} />
+          <a href={`${sectionBase}#notes`}>01 Notes</a>
         </li>
         <li>
-          <GlyphTile kind="topos" size={14} />
-          <a href={`${sectionBase}#research`}>Research</a>
+          <GlyphTile kind="topos" size={15} />
+          <a href={`${sectionBase}#research`}>02 Research</a>
         </li>
         <li>
-          <GlyphTile kind="prism" size={14} />
-          <a href={`${sectionBase}#projects`}>Projects</a>
+          <GlyphTile kind="prism" size={15} />
+          <a href={`${sectionBase}#projects`}>03 Projects</a>
         </li>
       </ul>
     </div>
 
-    <div class="footer-group">
-      <h2 class="footer-micro-head">Laboratory</h2>
-      <ul class="footer-micro-list">
+    <div class="footer-col">
+      <h2 class="footer-head">Laboratory</h2>
+      <ul class="footer-links">
         <li><a href="/about.html">About {site.name}</a></li>
         {site.contact.email && (
-          <li>
-            Say <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
-          </li>
+          <li><a href={`mailto:${site.contact.email}`}>{site.contact.email}</a></li>
         )}
         {site.contact.github && (
-          <li>
-            Code at <a href={site.contact.github}>GitHub↗</a>
-          </li>
+          <li><a href={site.contact.github}>GitHub ↗</a></li>
         )}
         <li><a href={topTarget}>Back to top ↑</a></li>
       </ul>
     </div>
+  </div>
 
-    <div class="footer-group">
-      <h2 class="footer-micro-head">Colophon</h2>
-      <p class="footer-colophon">
-        Independent theoretical computer science and systems engineering R&amp;D in {site.location}. ©{' '}
-        <span data-current-year>2026</span> {site.name}.
-      </p>
+  <div class="footer-bar">
+    <div class="footer-bar-inner">
+      <span>{site.name} · {site.location}</span>
+      <span>© <span data-current-year>2026</span> {site.name}</span>
     </div>
   </div>
 </footer>

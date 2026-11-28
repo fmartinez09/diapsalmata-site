@@ -12,25 +12,87 @@ const homeHref = isHome ? '#inicio' : '/index.html';
 const sectionBase = isHome ? '' : '/index.html';
 ---
 
-<header class="slim-masthead">
-  <div class="slim-bar-inner">
-    <a href={homeHref} class="slim-brand">
-      <LabEmblem size={17} />
+<header class="site-masthead" data-masthead data-surface="cobalt">
+  <div class="masthead-inner">
+    <a href={homeHref} class="masthead-brand">
+      <LabEmblem size={19} tone="cobalt" />
       <span>{site.name}</span>
     </a>
 
-    <nav class="slim-nav" aria-label="Main navigation">
+    <nav class="masthead-nav" aria-label="Main navigation">
       {site.sections.map((sec) => (
         <a
           href={`${sectionBase}#${sec.id}`}
+          data-nav-sec={sec.id}
           aria-current={current === sec.id ? 'page' : undefined}
         >
-          {sec.title}
+          <span class="nav-num">{sec.number}</span>
+          <span>{sec.title}</span>
         </a>
       ))}
-      <a href="/about.html" aria-current={current === 'about' ? 'page' : undefined}>
+    </nav>
+
+    <div class="masthead-actions">
+      <span class="masthead-origin">{site.location}</span>
+      <a
+        href="/about.html"
+        class="masthead-cta"
+        aria-current={current === 'about' ? 'page' : undefined}
+      >
         About
       </a>
-    </nav>
+    </div>
   </div>
 </header>
+
+<script>
+  function setupMasthead() {
+    const header = document.querySelector('[data-masthead]') as HTMLElement | null;
+    if (!header || header.dataset.bound === 'true') return;
+    header.dataset.bound = 'true';
+
+    const navLinks = Array.from(header.querySelectorAll<HTMLAnchorElement>('[data-nav-sec]'));
+    const sections = ['notes', 'research', 'projects']
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => Boolean(el));
+
+    const sync = () => {
+      const chamber = document.querySelector('[data-cobalt-chamber]') as HTMLElement | null;
+      if (chamber) {
+        const bottom = chamber.getBoundingClientRect().bottom;
+        header.dataset.surface = bottom <= 56 ? 'cryo' : 'cobalt';
+      } else {
+        header.dataset.surface = window.scrollY > 220 ? 'cryo' : 'cobalt';
+      }
+
+      if (sections.length) {
+        let active = '';
+        for (const sec of sections) {
+          const r = sec.getBoundingClientRect();
+          if (r.top <= window.innerHeight * 0.42) {
+            active = sec.id;
+          }
+        }
+        if (header.dataset.surface === 'cobalt') active = '';
+        navLinks.forEach((a) => {
+          a.dataset.inview = String(a.dataset.navSec === active);
+        });
+      }
+    };
+
+    window.addEventListener('scroll', sync, { passive: true });
+    window.addEventListener('resize', sync, { passive: true });
+    sync();
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        window.removeEventListener('scroll', sync);
+        window.removeEventListener('resize', sync);
+      },
+      { once: true }
+    );
+  }
+
+  document.addEventListener('astro:page-load', setupMasthead);
+</script>

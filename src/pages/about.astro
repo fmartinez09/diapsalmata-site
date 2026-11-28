@@ -1,7 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Masthead from '../components/Masthead.astro';
-import LabEmblem from '../components/LabEmblem.astro';
 import Footer from '../components/Footer.astro';
 import { site } from '../data/site';
 ---
@@ -16,44 +15,51 @@ import { site } from '../data/site';
   <Masthead current="about" />
 
   <main id="about-main">
-    <div class="about-column" data-reveal>
-      <a href="/index.html" class="lab-wordmark">
-        <LabEmblem size={24} />
-        <span>{site.name}</span>
-      </a>
-
-      <h1>About</h1>
-
-      {site.about.map((paragraph) => (
-        <p>{paragraph}</p>
-      ))}
-
-      <dl class="about-facts">
-        <div>
-          <dt>Focus</dt>
-          <dd>Theoretical CS · Systems Engineering</dd>
+    <header class="subpage-chamber" data-cobalt-chamber>
+      <div class="subpage-chamber-inner" data-reveal>
+        <div class="subpage-kicker">
+          <a href="/index.html">{site.name}</a>
+          <span aria-hidden="true">·</span>
+          <span>{site.location}</span>
         </div>
-        <div>
-          <dt>Location</dt>
-          <dd>{site.location}</dd>
-        </div>
-        <div>
-          <dt>Sections</dt>
-          <dd>Notes, Research, Projects</dd>
-        </div>
-        {site.contact.github && (
+        <h1>About</h1>
+        <p class="subpage-subtitle">{site.statement}</p>
+      </div>
+    </header>
+
+    <div class="about-shell" data-reveal>
+      <div class="about-sheet">
+        {site.about.map((paragraph) => (
+          <p>{paragraph}</p>
+        ))}
+
+        <dl class="about-facts">
           <div>
-            <dt>Code</dt>
-            <dd><a href={site.contact.github}>GitHub↗</a></dd>
+            <dt>Focus</dt>
+            <dd>Theoretical CS · Systems Engineering</dd>
           </div>
-        )}
-        {site.contact.email && (
           <div>
-            <dt>Contact</dt>
-            <dd><a href={`mailto:${site.contact.email}`}>{site.contact.email}</a></dd>
+            <dt>Location</dt>
+            <dd>{site.location}</dd>
           </div>
-        )}
-      </dl>
+          <div>
+            <dt>Sections</dt>
+            <dd>Notes, Research, Projects</dd>
+          </div>
+          {site.contact.github && (
+            <div>
+              <dt>Code</dt>
+              <dd><a href={site.contact.github}>GitHub ↗</a></dd>
+            </div>
+          )}
+          {site.contact.email && (
+            <div>
+              <dt>Contact</dt>
+              <dd><a href={`mailto:${site.contact.email}`}>{site.contact.email}</a></dd>
+            </div>
+          )}
+        </dl>
+      </div>
     </div>
   </main>
 

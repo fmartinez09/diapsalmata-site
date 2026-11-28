@@ -28,7 +28,7 @@ const {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#eef3fa" />
+    <meta name="theme-color" content="#071f66" />
     <meta name="description" content={description} />
     <title>{title}</title>
     <link rel="icon" href="/mark.svg" type="image/svg+xml" />
@@ -44,7 +44,6 @@ const {
           el.textContent = String(new Date().getFullYear());
         });
 
-        // Subtle scroll reveal
         const revealNodes = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));
         if (revealNodes.length) {
           const io = new IntersectionObserver(
@@ -56,12 +55,12 @@ const {
                 }
               });
             },
-            { threshold: 0.06, rootMargin: '0px 0px -20px 0px' }
+            { threshold: 0.01, rootMargin: '0px 0px 48px 0px' }
           );
           revealNodes.forEach((node) => io.observe(node));
         }
 
-        // Essay enhancements: Reading progress, right-margin TOC scroll-spy, and Shiki copy button
+        // Manuscript enhancements: reading progress, TOC scroll-spy, and Shiki copy button
         const progress = document.querySelector('[data-reading-progress]') as HTMLElement | null;
         const prose = document.querySelector('.essay-prose') as HTMLElement | null;
         if (prose) {
@@ -105,12 +104,11 @@ const {
                     .replace(/[^a-z0-9]+/g, '-')
                     .replace(/^-|-$/g, '') || `sec-${idx + 1}`;
               }
-              const cleanTitle = h.textContent || '';
               const li = document.createElement('li');
               const a = document.createElement('a');
               a.href = `#${h.id}`;
               a.dataset.tocLink = h.id;
-              a.textContent = cleanTitle;
+              a.textContent = h.textContent || '';
               li.appendChild(a);
               tocList.appendChild(li);
             });
@@ -125,7 +123,7 @@ const {
             }
             let activeId = headings[0]?.id || '';
             for (const h of headings) {
-              if (h.getBoundingClientRect().top <= 110) activeId = h.id;
+              if (h.getBoundingClientRect().top <= 120) activeId = h.id;
             }
             tocLinks.forEach((link) => {
               link.dataset.active = String(link.dataset.tocLink === activeId);

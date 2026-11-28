@@ -1,6 +1,6 @@
 # Diapsalmata
 
-Sitio para laboratorio de I+D en ciencias de la computación teórica e ingeniería de sistemas, construido con **Astro 6**, **MDX**, **KaTeX**, **Shiki**, **View Transitions** y tipografía variable autoalojada (`Host Grotesk`, `Geist Mono` y `Source Serif 4`).
+Sitio para laboratorio de I+D en ciencias de la computación teórica e ingeniería de sistemas, construido con **Astro 6**, **WebGL 2 (`GLSL ES 3.00`)**, **MDX**, **KaTeX**, **Shiki**, **View Transitions** y tipografía variable autoalojada (`Host Grotesk`, `Geist Mono` y `Source Serif 4`).
 
 Trabajar exclusivamente en local. No publicar ni sincronizar con hosting externo sin una instrucción explícita del autor.
 
@@ -23,10 +23,10 @@ npm run preview
 
 - `src/data/site.ts`: configuración sobria del laboratorio, perfil `About`, contacto opcional y catálogo de las tres secciones (`Notes`, `Research`, `Projects`).
 - `src/components/`:
-  - `CoverCurtain.astro`: portada a pantalla completa (`100svh`) en blanco arquitectónico frío (`#F4F6FA`) estilo *Ink & Switch* invertido (texto a la izquierda, espacio visual modular a la derecha en `public/cover-figure.jpg`), que al hacer scroll sube como cortina y transforma su franja inferior de `60px` en la barra de navegación translúcida fija.
-  - `Masthead.astro`: cabecera fija translúcida para páginas interiores (`About` y artículos) con cápsula cuadrada deslizante en hover.
-  - `GlyphTile.astro` y `ArrowSwap.astro`: iconografía esquemática geométrica cuadrada y micro-interacciones cinéticas de doble flecha enmascarada.
+  - `WebGLStage.astro`: escenario espacial continuo en **WebGL 2** de doble pasada (cámara inicial en cobalto frío → matriz arquitectónica en blanco frío `#F4F7FC`, retícula métrica con deformación analítica, mezcla continua perspectiva/ortográfica y 12 regímenes geométricos 3D acoplados al scroll y a cada entrada del catálogo).
+  - `Masthead.astro`: cabecera fija suiza con cambio de superficie entre la cámara cobalto y el cuerpo blanco frío.
+  - `GlyphTile.astro` y `LabEmblem.astro`: iconografía esquemática geométrica del laboratorio.
   - `FormalBlock.astro` y `DiagramFigure.astro`: entornos matemáticos (`Definition`, `Theorem`, `Lemma`, `Invariant`, `Proof` con `∎`) y figuras interactivas aisladas en `iframe`.
-  - `Footer.astro`: pie arquitectónico de alto contraste.
+  - `Footer.astro`: pie arquitectónico en cobalto abisal.
 - `src/pages/research/grados-de-turing-y-subtopos.mdx`: plantilla de autoría en MDX con ecuaciones LaTeX compiladas estáticamente con KaTeX, barra de progreso de lectura, índice lateral con *scroll-spy* activo y bloques de código con copiado instantáneo.
 - `public/diagrams/`: diagramas HTML autocontenidos ejecutados bajo `sandbox="allow-scripts"`.
