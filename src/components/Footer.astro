@@ -8,7 +8,7 @@ interface Props {
   topTarget?: string;
 }
 
-const { current = 'home', topTarget = '#inicio' } = Astro.props;
+const { current = 'home', topTarget = '#top' } = Astro.props;
 const isHome = current === 'home';
 const sectionBase = isHome ? '' : '/index.html';
 ---
@@ -16,7 +16,7 @@ const sectionBase = isHome ? '' : '/index.html';
 <footer class="site-footer">
   <div class="footer-grid-frame">
     <div class="footer-col footer-col-brand">
-      <a href={isHome ? '#inicio' : '/index.html'} class="footer-brand">
+      <a href={isHome ? '#top' : '/index.html'} class="footer-brand">
         <LabEmblem size={19} tone="cobalt" />
         <span>{site.name}</span>
       </a>

@@ -642,8 +642,14 @@
     let modeA = 0;
     let modeB = 0;
     let modeMix = 1.0;
-    let hoveredVariant = -1;
+    let pinnedVariant = -1;
     let scrollBaseMode = 0;
+    let pointerMovedSinceScroll = true;
+
+    const onWindowScroll = () => {
+      pointerMovedSinceScroll = false;
+    };
+    window.addEventListener('scroll', onWindowScroll, { passive: true });
 
     let forceOrtho: boolean | null = null;
     let curOrtho = 0.0;
@@ -709,8 +715,9 @@
       const secLabel = el.dataset.stageSection || '';
       const itemTitle = el.dataset.stageTitle || '';
 
-      const onEnter = () => {
-        hoveredVariant = variant;
+      const latchItem = () => {
+        if (pinnedVariant === variant) return;
+        pinnedVariant = variant;
         stageItems.forEach((other) => {
           if (other === el) other.dataset.active = 'true';
           else delete other.dataset.active;
@@ -719,21 +726,16 @@
         syncHUD(secLabel, itemTitle);
       };
 
-      const onLeave = () => {
-        hoveredVariant = -1;
-        delete el.dataset.active;
-        setTargetMode(scrollBaseMode);
-        const [rLbl, sLbl] = regimeTitles[scrollBaseMode] || regimeTitles[0];
-        syncHUD(rLbl, sLbl);
-      };
-
-      el.addEventListener('mouseenter', onEnter);
-      el.addEventListener('focusin', onEnter);
-      el.addEventListener('mouseleave', onLeave);
-      el.addEventListener('focusout', onLeave);
-      el.addEventListener('click', () => {
-        onEnter();
+      el.addEventListener('pointerenter', () => {
+        if (!pointerMovedSinceScroll) return;
+        latchItem();
       });
+      el.addEventListener('pointermove', () => {
+        pointerMovedSinceScroll = true;
+        latchItem();
+      });
+      el.addEventListener('focusin', latchItem);
+      el.addEventListener('click', latchItem);
     });
 
     if (btnProj) {
@@ -747,11 +749,16 @@
 
     if (btnReset) {
       btnReset.addEventListener('click', () => {
+        pinnedVariant = -1;
+        stageItems.forEach((other) => delete other.dataset.active);
         forceOrtho = null;
         userYaw = 0.38;
         userPitch = 0.28;
         velYaw = 0;
         velPitch = 0;
+        setTargetMode(scrollBaseMode);
+        const [rLbl, sLbl] = regimeTitles[scrollBaseMode] || regimeTitles[0];
+        syncHUD(rLbl, sLbl);
         if (btnProj) {
           btnProj.setAttribute('aria-pressed', 'false');
           btnProj.textContent = 'Proj: Auto';
@@ -768,6 +775,7 @@
       (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
     };
     const onPointerMove = (e: PointerEvent) => {
+      pointerMovedSinceScroll = true;
       ptrX = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
       ptrY = -((e.clientY / Math.max(1, window.innerHeight)) * 2 - 1);
       if (!isDragging) return;
@@ -824,7 +832,7 @@
       }
       if (nextBase !== scrollBaseMode) {
         scrollBaseMode = nextBase;
-        if (hoveredVariant < 0) {
+        if (pinnedVariant < 0) {
           setTargetMode(scrollBaseMode);
           const [rLbl, sLbl] = regimeTitles[scrollBaseMode] || regimeTitles[0];
           syncHUD(rLbl, sLbl);
@@ -940,6 +948,7 @@
       () => {
         cancelAnimationFrame(rafId);
         dragZones.forEach((z) => z.removeEventListener('pointerdown', onPointerDown));
+        window.removeEventListener('scroll', onWindowScroll);
         window.removeEventListener('pointermove', onPointerMove);
         window.removeEventListener('pointerup', onPointerUp);
         document.documentElement.classList.remove('webgl-ready');

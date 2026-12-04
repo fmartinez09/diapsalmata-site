@@ -8,7 +8,7 @@ interface Props {
 
 const { current = 'home' } = Astro.props;
 const isHome = current === 'home';
-const homeHref = isHome ? '#inicio' : '/index.html';
+const homeHref = isHome ? '#top' : '/index.html';
 const sectionBase = isHome ? '' : '/index.html';
 ---
 

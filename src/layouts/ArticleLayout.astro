@@ -29,7 +29,7 @@ const subtitleText =
 <BaseLayout
   title={`${frontmatter.title} — ${site.name}`}
   description={frontmatter.description || frontmatter.title}
-  bodyId="articulo"
+  bodyId="top"
   skipHref="#article-body"
   skipLabel="Skip to article"
 >
@@ -90,5 +90,5 @@ const subtitleText =
     </div>
   </main>
 
-  <Footer current={frontmatter.sectionId} topTarget="#articulo" />
+  <Footer current={frontmatter.sectionId} topTarget="#top" />
 </BaseLayout>
