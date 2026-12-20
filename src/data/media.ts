@@ -26,26 +26,10 @@ export const heroSlides: MediaSlotConfig[] = [
   {
     id: 'hero-01',
     basename: 'hero-01',
-    shaderPreset: 'spacetime',
-    label: '01 · Spacetime & Computability',
-    caption: 'Causal horizons, geodesics, and formal limits of computation.',
-    telemetryCode: 'HORIZON · κ=0.88'
-  },
-  {
-    id: 'hero-02',
-    basename: 'hero-02',
     shaderPreset: 'photonics',
-    label: '02 · Photonics & Telemetry',
+    label: 'Photonics & Telemetry',
     caption: 'Interferometric coherence and partial-trace reconstruction.',
-    telemetryCode: 'PHASE Δ · 0.04ms'
-  },
-  {
-    id: 'hero-03',
-    basename: 'hero-03',
-    shaderPreset: 'distributed',
-    label: '03 · Distributed Consistency',
-    caption: 'Transactional isolation under deterministic fault schedules.',
-    telemetryCode: 'QUORUM · f < n/3'
+    telemetryCode: 'PHASE Δ 0.04ms'
   }
 ];
 
@@ -56,7 +40,7 @@ export const domainMedia: Record<string, MediaSlotConfig> = {
     shaderPreset: 'distributed',
     label: 'Distributed Systems',
     caption: 'Linearizability, strict serializability, and seeded fault simulation.',
-    telemetryCode: 'INV · STRICT-SER'
+    telemetryCode: 'INV STRICT-SER'
   },
   bioinformatics: {
     id: 'domain-bio',
@@ -64,7 +48,7 @@ export const domainMedia: Record<string, MediaSlotConfig> = {
     shaderPreset: 'bio',
     label: 'Bioinformatics',
     caption: 'Digital twins and active/passive automata learning for process models.',
-    telemetryCode: 'EQUIV · M ≈ S'
+    telemetryCode: 'EQUIV M ≈ S'
   },
   photonics: {
     id: 'domain-photonics',
@@ -72,7 +56,7 @@ export const domainMedia: Record<string, MediaSlotConfig> = {
     shaderPreset: 'photonics',
     label: 'Photonics',
     caption: 'Partial-trace observability and infinite telemetry stream analysis.',
-    telemetryCode: 'TRACE · σ → G'
+    telemetryCode: 'TRACE σ G'
   },
   cryptography: {
     id: 'domain-crypto',
@@ -80,7 +64,7 @@ export const domainMedia: Record<string, MediaSlotConfig> = {
     shaderPreset: 'crypto',
     label: 'Cryptography & Banking',
     caption: 'Formal assurance for cryptographic protocols, SDKs, and banking APIs.',
-    telemetryCode: 'AUTH · ∀m ∈ Σ*'
+    telemetryCode: 'AUTH ∀m ∈ Σ*'
   }
 };
 
@@ -90,5 +74,5 @@ export const manifestoVisual: MediaSlotConfig = {
   shaderPreset: 'tomography',
   label: 'Formal Tomography',
   caption: 'Phase-space inspection of state invariants under adversarial input.',
-  telemetryCode: 'PROOF · ∎'
+  telemetryCode: 'PROOF'
 };

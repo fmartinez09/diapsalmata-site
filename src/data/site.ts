@@ -69,7 +69,7 @@ export const site = {
     github: ''
   },
   hero: {
-    eyebrow: 'Diapsalmata · Theoretical & Applied Verification Laboratory',
+    eyebrow: 'Theoretical and Applied Verification Laboratory',
     titleLine1: 'Approaching extreme',
     titleLine2: 'software correctness.',
     lead: 'Formal verification of software artifacts, deterministic simulation, and empirical testing for critical systems.'
@@ -83,7 +83,7 @@ export const site = {
     {
       id: 'distributed',
       index: '01',
-      kicker: '01 · Distributed Systems',
+      kicker: 'Distributed Systems',
       title: 'Extreme transactional consistency.',
       summary:
         'Investigating isolation anomalies, consensus boundaries, and recovery guarantees in distributed databases through formal invariants and seeded deterministic simulation testing.',
@@ -96,7 +96,7 @@ export const site = {
     {
       id: 'bioinformatics',
       index: '02',
-      kicker: '02 · Bioinformatics',
+      kicker: 'Bioinformatics',
       title: 'Digital twins and automata learning.',
       summary:
         'Modeling complex experimental and computational pipelines as state machines verified through digital twins, active and passive automata learning, and behavioral bisimulation.',
@@ -109,7 +109,7 @@ export const site = {
     {
       id: 'photonics',
       index: '03',
-      kicker: '03 · Photonics',
+      kicker: 'Photonics',
       title: 'Observability from partial traces.',
       summary:
         'Developing trace-sampling disciplines and causal reconstruction methods for optical and laboratory control environments operating under continuous, high-rate telemetry streams.',
@@ -122,7 +122,7 @@ export const site = {
     {
       id: 'cryptography',
       index: '04',
-      kicker: '04 · Cryptography & Banking',
+      kicker: 'Cryptography & Banking',
       title: 'Assurance for protocols, SDKs, and APIs.',
       summary:
         'Structuring formal contract checks and state-machine verification around cryptographic security protocols, client SDK integrations, and financial API boundaries.',
@@ -199,21 +199,21 @@ export const site = {
       title: 'Formal Specification',
       summary:
         'Expressing safety, liveness, and equivalence properties in logic, coalgebras, and temporal models before code reaches critical paths.',
-      artifact: 'Invariants · Temporal logic · Bisimulation'
+      artifact: 'Invariants, temporal logic, bisimulation'
     },
     {
       index: '02',
       title: 'Empirical Falsification',
       summary:
         'Searching aggressively for counterexamples through seeded deterministic simulation, property-based testing, and structured fault injection.',
-      artifact: 'Deterministic seeds · Traces · Counterexamples'
+      artifact: 'Deterministic seeds, traces, counterexamples'
     },
     {
       index: '03',
       title: 'Continuous Observability',
       summary:
         'Keeping running artifacts tethered to their models via partial-trace sampling, causal telemetry, and automated conformance checks.',
-      artifact: 'Partial traces · Stream monitors · Schema diffs'
+      artifact: 'Partial traces, stream monitors, schema diffs'
     }
   ] satisfies MethodologyPillar[],
   closing: {

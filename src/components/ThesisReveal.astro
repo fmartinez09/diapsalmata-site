@@ -30,24 +30,11 @@ const words = site.thesis.statement.split(/\s+/);
         </video>
       )}
 
-      <!-- Minimal tracking reticles & directional markers -->
-      <div class="specimen-overlay" aria-hidden="true">
-        <span class="spec-box sb-1"><i></i></span>
-        <span class="spec-box sb-2"><i></i></span>
-        <span class="spec-box sb-3"><i></i></span>
-        <span class="spec-tri st-1"></span>
-        <span class="spec-tri st-2"></span>
-        <span class="spec-tri st-3"></span>
-        <span class="spec-tag">{specimenMedia.telemetryCode}</span>
-      </div>
     </figure>
 
     <!-- Right: Tall Architectural Steel-Cobalt Thesis Card -->
     <div class="thesis-card" data-thesis-card>
-      <p class="thesis-kicker">
-        <span aria-hidden="true">■</span>
-        <span>Research Thesis</span>
-      </p>
+      <p class="thesis-kicker">Research Thesis</p>
 
       <blockquote class="thesis-statement" data-thesis-words>
         {words.map((word) => (
@@ -88,7 +75,7 @@ const words = site.thesis.statement.split(/\s+/);
     const shader = specimenCanvas
       ? mountScientificShader(specimenCanvas, {
           initialPreset: 'tomography',
-          interactive: true,
+          interactive: false,
           lowPower: true
         })
       : null;

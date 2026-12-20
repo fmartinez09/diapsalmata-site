@@ -378,18 +378,6 @@ a:hover .emblem-svg .emblem-node {
   color: #ffffff;
 }
 
-.pill-arrow-box {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 4px;
-  background: rgba(248, 250, 252, 0.14);
-  font-family: var(--mono);
-  font-size: 12px;
-}
-
 /* ==========================================================================
    ACT I: FRAMED CINEMATIC HERO (MINERAL STONE -> OBSIDIAN VIEWPORT)
    ========================================================================== */
@@ -418,7 +406,6 @@ a:hover .emblem-svg .emblem-node {
 
 .hero-webgl-canvas,
 .hero-video-layer,
-.hero-hud-canvas,
 .hero-scrim {
   position: absolute;
   inset: 0;
@@ -451,42 +438,16 @@ a:hover .emblem-svg .emblem-node {
   pointer-events: none;
 }
 
-.hero-hud-canvas {
-  z-index: 3;
-  pointer-events: none;
-}
-
-.hero-top-meta,
 .hero-center-copy,
 .hero-bottom-bar {
   position: relative;
   z-index: 4;
 }
 
-.hero-top-meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: rgba(226, 236, 255, 0.72);
-}
-
 .hero-meta-chip {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-}
-
-.hero-meta-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--cobalt-bright);
-  box-shadow: 0 0 12px rgba(77, 136, 255, 0.85);
 }
 
 .hero-center-copy {
@@ -533,60 +494,8 @@ a:hover .emblem-svg .emblem-node {
 .hero-bottom-bar {
   display: flex;
   align-items: flex-end;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 24px;
-}
-
-.hero-reel-controls {
-  display: flex;
-  align-items: flex-end;
-  gap: 18px;
-  flex-wrap: wrap;
-}
-
-.hero-reel-btn {
-  appearance: none;
-  border: 0;
-  background: transparent;
-  padding: 0;
-  text-align: left;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  min-width: 152px;
-  opacity: 0.56;
-  transition: opacity 0.2s ease;
-}
-
-.hero-reel-btn:hover,
-.hero-reel-btn.is-active {
-  opacity: 1;
-}
-
-.hero-reel-bar {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 2px;
-  background: rgba(215, 229, 255, 0.22);
-  overflow: hidden;
-  border-radius: 2px;
-}
-
-.hero-reel-fill {
-  position: absolute;
-  inset: 0;
-  background: var(--cobalt-ice);
-  transform-origin: left center;
-  transform: scaleX(0);
-}
-
-.hero-reel-label {
-  font-family: var(--mono);
-  font-size: 10.5px;
-  letter-spacing: 0.04em;
-  color: rgba(235, 243, 255, 0.88);
 }
 
 .hero-scroll-cue {
@@ -601,18 +510,6 @@ a:hover .emblem-svg .emblem-node {
 
 .hero-scroll-cue:hover {
   color: var(--cobalt-ice);
-}
-
-.hero-scroll-box {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
-  border: 1px solid rgba(215, 229, 255, 0.32);
-  font-family: var(--mono);
-  font-size: 12px;
 }
 
 /* ==========================================================================
@@ -689,22 +586,6 @@ a:hover .emblem-svg .emblem-node {
     rgba(10, 15, 28, 0.35) 100%
   );
   pointer-events: none;
-}
-
-.optical-plate-corner-meta {
-  position: absolute;
-  left: 14px;
-  right: 14px;
-  bottom: 12px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: rgba(232, 241, 255, 0.78);
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75);
 }
 
 .optical-vector-canvas {
@@ -793,10 +674,6 @@ a:hover .emblem-svg .emblem-node {
   color: var(--cobalt-bright);
 }
 
-.kicker-tri {
-  font-size: 9px;
-}
-
 .optical-panel-title {
   margin: 0;
   font-size: clamp(1.7rem, 2.7vw, 2.4rem);
@@ -880,12 +757,6 @@ a:hover .emblem-svg .emblem-node {
   color: #f4f7fc;
 }
 
-.beat-num {
-  font-family: var(--mono);
-  font-size: 10.5px;
-  opacity: 0.78;
-}
-
 /* ==========================================================================
    ACT III: ANNOTATED SPECIMEN & WORD-BY-WORD THESIS CARD (OBSIDIAN)
    ========================================================================== */
@@ -931,79 +802,6 @@ a:hover .emblem-svg .emblem-node {
 
 .specimen-video.is-loaded {
   opacity: 0.92;
-}
-
-.specimen-overlay {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.spec-box {
-  position: absolute;
-  width: 34px;
-  height: 34px;
-  border: 1px solid rgba(226, 238, 255, 0.72);
-  border-radius: 6px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.spec-box i {
-  width: 0;
-  height: 0;
-  border-top: 5px solid transparent;
-  border-bottom: 5px solid transparent;
-  border-left: 8px solid rgba(226, 238, 255, 0.85);
-}
-
-.sb-1 {
-  top: 22%;
-  right: 18%;
-}
-.sb-2 {
-  bottom: 24%;
-  left: 16%;
-}
-.sb-3 {
-  bottom: 34%;
-  right: 26%;
-}
-
-.spec-tri {
-  position: absolute;
-  width: 0;
-  height: 0;
-  border-top: 4px solid transparent;
-  border-bottom: 4px solid transparent;
-  border-left: 6px solid rgba(116, 174, 255, 0.75);
-}
-
-.st-1 {
-  top: 14%;
-  left: 22%;
-  transform: rotate(180deg);
-}
-.st-2 {
-  top: 48%;
-  left: 12%;
-  transform: rotate(35deg);
-}
-.st-3 {
-  bottom: 12%;
-  right: 14%;
-  transform: rotate(-90deg);
-}
-
-.spec-tag {
-  position: absolute;
-  left: 18px;
-  top: 16px;
-  font-family: var(--mono);
-  font-size: 10.5px;
-  letter-spacing: 0.08em;
-  color: rgba(215, 229, 255, 0.76);
 }
 
 .thesis-card {
@@ -1182,8 +980,10 @@ a:hover .emblem-svg .emblem-node {
 
 .rail-arrow {
   appearance: none;
-  width: 38px;
-  height: 38px;
+  width: auto;
+  min-width: 64px;
+  padding: 0 14px;
+  height: 36px;
   border-radius: 7px;
   border: 1px solid var(--stone-line-strong);
   background: var(--stone-card);
@@ -1192,8 +992,9 @@ a:hover .emblem-svg .emblem-node {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--mono);
-  font-size: 14px;
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 500;
   transition: background-color 0.18s ease, border-color 0.18s ease, opacity 0.18s ease;
 }
 
@@ -1325,13 +1126,6 @@ a:hover .emblem-svg .emblem-node {
   gap: 12px;
 }
 
-.pillar-index {
-  font-family: var(--mono);
-  font-size: 11px;
-  color: var(--cobalt);
-  font-weight: 600;
-}
-
 .pillar-title {
   margin: 0;
   font-size: 20px;
@@ -1414,13 +1208,6 @@ a:hover .emblem-svg .emblem-node {
 .archive-chip-link:hover {
   border-color: var(--cobalt);
   color: var(--cobalt);
-}
-
-.archive-chip-num,
-.archive-chip-count {
-  font-family: var(--mono);
-  font-size: 11px;
-  color: var(--ink-muted);
 }
 
 .archive-split-cobalt {
@@ -1566,6 +1353,10 @@ a:hover .emblem-svg .emblem-node {
 .site-footer {
   position: relative;
   margin-top: auto;
+  min-height: 75svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
   background: var(--obsidian);
   color: var(--on-dark);
   border-top: 1px solid rgba(215, 229, 255, 0.08);
@@ -1576,7 +1367,7 @@ a:hover .emblem-svg .emblem-node {
   max-width: var(--frame-w);
   width: calc(100% - 48px);
   margin: 0 auto;
-  padding: 64px 0 56px;
+  padding: 72px 0 40px;
   display: grid;
   grid-template-columns: 1.45fr repeat(4, minmax(0, 1fr));
   gap: 32px 28px;
@@ -1631,17 +1422,18 @@ a:hover .emblem-svg .emblem-node {
 .footer-monument {
   max-width: var(--frame-w);
   width: calc(100% - 48px);
-  margin: 0 auto;
-  padding: 18px 0 28px;
+  margin: auto auto 0;
+  padding: 56px 0 44px;
 }
 
 .footer-monument p {
   margin: 0;
   font-family: var(--sans);
-  font-size: clamp(2.35rem, 6.2vw, 5.45rem);
+  font-size: clamp(3rem, 7.6vw, 7.4rem);
   font-weight: 450;
-  line-height: 1.02;
-  letter-spacing: -0.04em;
+  line-height: 0.96;
+  letter-spacing: -0.042em;
+  max-width: 18ch;
   color: #f4f7fc;
 }
 
@@ -1685,8 +1477,9 @@ a:hover .emblem-svg .emblem-node {
 
 .subpage-kicker {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 14px;
   font-family: var(--mono);
   font-size: 11px;
   letter-spacing: 0.08em;
@@ -1741,14 +1534,6 @@ a:hover .emblem-svg .emblem-node {
   background: rgba(20, 71, 230, 0.24);
 }
 
-.corpus-quick-num,
-.corpus-quick-count {
-  font-family: var(--mono);
-  font-size: 11px;
-  color: var(--cobalt-ice);
-  opacity: 0.72;
-}
-
 .corpus-shell {
   background: var(--stone-0);
   padding: 56px 0 92px;
@@ -1783,13 +1568,6 @@ a:hover .emblem-svg .emblem-node {
   gap: 12px;
 }
 
-.regime-num {
-  font-family: var(--mono);
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--cobalt);
-}
-
 .regime-title {
   margin: 0;
   font-size: 26px;
@@ -1812,7 +1590,7 @@ a:hover .emblem-svg .emblem-node {
 
 .matrix-row {
   display: grid;
-  grid-template-columns: 44px 34px minmax(0, 1fr) auto;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
   align-items: center;
   gap: 14px;
   padding: 16px 14px;
@@ -1823,12 +1601,6 @@ a:hover .emblem-svg .emblem-node {
 .matrix-row:hover {
   background: var(--stone-card);
   border-bottom-color: rgba(20, 71, 230, 0.25);
-}
-
-.matrix-index {
-  font-family: var(--mono);
-  font-size: 12px;
-  color: var(--ink-muted);
 }
 
 .matrix-glyph {
@@ -1889,13 +1661,7 @@ a.matrix-title:hover {
 .blueprint-top {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-}
-
-.blueprint-id {
-  font-family: var(--mono);
-  font-size: 11.5px;
-  color: var(--cobalt);
+  justify-content: flex-start;
 }
 
 .blueprint-title {
@@ -2408,10 +2174,6 @@ html.js-ready [data-reveal].is-visible {
     font-size: 12px;
   }
 
-  .optical-plate-corner-meta span:last-child {
-    display: none;
-  }
-
   .hero-frame-outer {
     padding: calc(var(--nav-h) + 6px) 10px 14px;
   }
@@ -2423,15 +2185,7 @@ html.js-ready [data-reveal].is-visible {
 
   .hero-bottom-bar {
     flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .hero-reel-btn {
-    min-width: 110px;
-  }
-
-  .hero-reel-label {
-    font-size: 9.5px;
+    align-items: flex-end;
   }
 
   .gallery-vignettes {
@@ -2468,7 +2222,7 @@ html.js-ready [data-reveal].is-visible {
   }
 
   .matrix-row {
-    grid-template-columns: 34px 28px minmax(0, 1fr) auto;
+    grid-template-columns: 28px minmax(0, 1fr) auto;
     gap: 10px;
     padding: 14px 10px;
   }

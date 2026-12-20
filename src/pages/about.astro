@@ -19,7 +19,6 @@ import { site } from '../data/site';
       <div class="subpage-chamber-inner" data-reveal>
         <div class="subpage-kicker">
           <a href="/index.html">{site.name}</a>
-          <span aria-hidden="true">·</span>
           <span>{site.location}</span>
         </div>
         <h1>About</h1>
@@ -36,7 +35,7 @@ import { site } from '../data/site';
         <dl class="about-facts">
           <div>
             <dt>Focus</dt>
-            <dd>Formal Verification · Theoretical CS · Empirical Testing</dd>
+            <dd>Formal Verification, Theoretical CS, Empirical Testing</dd>
           </div>
           <div>
             <dt>Location</dt>
@@ -49,7 +48,7 @@ import { site } from '../data/site';
           {site.contact.github && (
             <div>
               <dt>Code</dt>
-              <dd><a href={site.contact.github}>GitHub ↗</a></dd>
+              <dd><a href={site.contact.github}>GitHub</a></dd>
             </div>
           )}
           {site.contact.email && (

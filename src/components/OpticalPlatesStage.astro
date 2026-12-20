@@ -55,10 +55,6 @@ const domainsJson = JSON.stringify(domainPayloads);
         })}
 
         <div class="optical-plate-sheen"></div>
-        <div class="optical-plate-corner-meta">
-          <span data-plate-label>01 · Distributed Systems</span>
-          <span data-plate-code>INV · STRICT-SER</span>
-        </div>
       </div>
     </div>
 
@@ -80,7 +76,7 @@ const domainsJson = JSON.stringify(domainPayloads);
             role="tab"
             aria-selected={idx === 0 ? 'true' : 'false'}
           >
-            {domain.index}
+            {domain.id === 'cryptography' ? 'Cryptography' : domain.id === 'bioinformatics' ? 'Bioinformatics' : domain.id === 'photonics' ? 'Photonics' : 'Distributed'}
           </button>
         ))}
       </div>
@@ -92,7 +88,6 @@ const domainsJson = JSON.stringify(domainPayloads);
             data-domain-panel={idx}
           >
             <p class="optical-panel-kicker">
-              <span class="kicker-tri" aria-hidden="true">◁</span>
               <span>{domain.kicker}</span>
             </p>
             <h3 class="optical-panel-title">{domain.title}</h3>
@@ -105,7 +100,6 @@ const domainsJson = JSON.stringify(domainPayloads);
             <div class="optical-panel-actions">
               <a href="#methodology" class="btn-outline-ice">
                 <span>Methodology</span>
-                <span aria-hidden="true">↓</span>
               </a>
             </div>
           </article>
@@ -116,12 +110,10 @@ const domainsJson = JSON.stringify(domainPayloads);
     <!-- Bottom Beat Navigator & Progress -->
     <nav class="optical-beat-nav" aria-label="Verification domain stages">
       <button type="button" class="beat-pill is-active" data-beat-jump="0">
-        <span class="beat-num">00</span>
         <span class="beat-text">Overview</span>
       </button>
       {site.domains.map((domain, idx) => (
         <button type="button" class="beat-pill" data-beat-jump={idx + 1}>
-          <span class="beat-num">{domain.index}</span>
           <span class="beat-text">{domain.id === 'cryptography' ? 'Crypto & Banking' : domain.id === 'bioinformatics' ? 'Bioinformatics' : domain.id === 'photonics' ? 'Photonics' : 'Distributed'}</span>
         </button>
       ))}
@@ -236,28 +228,6 @@ const domainsJson = JSON.stringify(domainPayloads);
     ctx.closePath();
   }
 
-  function drawFiducialTriangle(
-    ctx: CanvasRenderingContext2D,
-    x: number,
-    y: number,
-    size: number,
-    dir: number,
-    color: string
-  ) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(dir);
-    ctx.beginPath();
-    ctx.moveTo(size, 0);
-    ctx.lineTo(-size * 0.75, -size * 0.75);
-    ctx.lineTo(-size * 0.75, size * 0.75);
-    ctx.closePath();
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 1;
-    ctx.stroke();
-    ctx.restore();
-  }
-
   function initOpticalPlates() {
     const section = document.querySelector<HTMLElement>('[data-optical-section]');
     if (!section || section.dataset.bound === 'true') return;
@@ -271,8 +241,6 @@ const domainsJson = JSON.stringify(domainPayloads);
     const panels = Array.from(section.querySelectorAll<HTMLElement>('[data-domain-panel]'));
     const beatJumpBtns = Array.from(section.querySelectorAll<HTMLButtonElement>('[data-beat-jump]'));
     const mobileTabs = Array.from(section.querySelectorAll<HTMLButtonElement>('[data-beat-btn]'));
-    const plateLabel = section.querySelector<HTMLElement>('[data-plate-label]');
-    const plateCode = section.querySelector<HTMLElement>('[data-plate-code]');
     const plateVideos = Array.from(section.querySelectorAll<HTMLVideoElement>('[data-plate-video]'));
 
     const domains: DomainPayload[] = JSON.parse(section.dataset.domains || '[]');
@@ -305,8 +273,6 @@ const domainsJson = JSON.stringify(domainPayloads);
       const domain = domains[domainIdx];
       if (!domain) return;
       shader?.setPreset(domain.shaderPreset);
-      if (plateLabel) plateLabel.textContent = domain.kicker;
-      if (plateCode) plateCode.textContent = domain.plateCode[0] || '';
       plateVideos.forEach((vid) => {
         const match = vid.dataset.plateVideo === domain.id;
         vid.classList.toggle('is-active', match);
@@ -402,23 +368,11 @@ const domainsJson = JSON.stringify(domainPayloads);
       const project = (x: number, y: number, z: number) =>
         projectPoint({ x, y, z }, cx, cy, rotX, rotY, fov);
 
-      // 1. Back plate frame + technical telemetry ticks
+      // 1. Back plate frame
       traceRoundedPlate(c, halfW * 1.03, halfH * 1.03, 22, zBack, cx, cy, rotX, rotY, fov);
       c.strokeStyle = 'rgba(196, 218, 255, 0.34)';
       c.lineWidth = 1;
       c.stroke();
-
-      if (state.halfW >= 180) {
-        const domain = domains[domainIdx] || domains[0];
-        c.font = '500 9.5px "Geist Mono Variable", ui-monospace, monospace';
-        c.fillStyle = 'rgba(205, 224, 255, 0.52)';
-        c.textBaseline = 'middle';
-        domain.plateCode.forEach((code, idx) => {
-          const py = lerp(-halfH * 0.68, halfH * 0.68, idx / Math.max(1, domain.plateCode.length - 1));
-          const pt = project(halfW * 0.72, py, zBack);
-          c.fillText(code, pt.x - 16, pt.y);
-        });
-      }
 
       // 2. Dashed witness rays piercing from Front2 -> Media -> Back plane
       const rayCount = 8;
@@ -445,22 +399,6 @@ const domainsJson = JSON.stringify(domainPayloads);
         c.lineTo(pBack.x, pBack.y);
         c.stroke();
         c.setLineDash([]);
-        drawFiducialTriangle(
-          c,
-          pFront.x,
-          pFront.y,
-          4.2,
-          Math.atan2(pBack.y - pFront.y, pBack.x - pFront.x),
-          'rgba(222, 236, 255, 0.65)'
-        );
-        drawFiducialTriangle(
-          c,
-          pBack.x,
-          pBack.y,
-          3.4,
-          Math.atan2(pFront.y - pBack.y, pFront.x - pBack.x),
-          'rgba(116, 174, 255, 0.62)'
-        );
         c.restore();
       });
 

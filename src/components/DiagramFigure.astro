@@ -11,7 +11,7 @@ const { src, title, number = 1 } = Astro.props;
 <figure class="diagram-card">
   <div class="diagram-card-bar">
     <span>Figure {number}</span>
-    <span class="live-pill">Interactive · Sandboxed</span>
+    <span class="live-pill">Interactive</span>
   </div>
   <iframe src={src} title={title} loading="lazy" sandbox="allow-scripts"></iframe>
   <figcaption>

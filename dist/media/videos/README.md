@@ -6,13 +6,11 @@ Drop optimized looping video clips directly into this folder (`public/media/vide
 
 | Slot | Required / Preferred | Optional WebM | Optional Poster | Recommended Subject |
 | --- | --- | --- | --- | --- |
-| Hero slide 1 | `hero-01.mp4` | `hero-01.webm` | `hero-01.webp` | Black holes, gravitational lensing, spacetime geometry |
-| Hero slide 2 | `hero-02.mp4` | `hero-02.webm` | `hero-02.webp` | Optical bench, laser interferometry, dark-room photonics |
-| Hero slide 3 | `hero-03.mp4` | `hero-03.webm` | `hero-03.webp` | Dark server racks, precision hardware, structured particle flow |
-| Domain 01 · Distributed | `domain-distributed.mp4` | `domain-distributed.webm` | `domain-distributed.webp` | Data-center aisles, clock signals, ordered network topology |
-| Domain 02 · Bioinformatics | `domain-bio.mp4` | `domain-bio.webm` | `domain-bio.webp` | Polarized crystal microscopy, fluorescence cells, molecular folding |
-| Domain 03 · Photonics | `domain-photonics.mp4` | `domain-photonics.webm` | `domain-photonics.webp` | Prisms, fiber optics macro, coherent light beams in dark studio |
-| Domain 04 · Cryptography | `domain-crypto.mp4` | `domain-crypto.webm` | `domain-crypto.webp` | Brutalist financial architecture at night, geometric vaults, steel grids |
+| Hero | `hero-01.mp4` | `hero-01.webm` | `hero-01.webp` | Optical bench, laser interferometry, dark-room photonics |
+| Distributed | `domain-distributed.mp4` | `domain-distributed.webm` | `domain-distributed.webp` | Data-center aisles, clock signals, ordered network topology |
+| Bioinformatics | `domain-bio.mp4` | `domain-bio.webm` | `domain-bio.webp` | Polarized crystal microscopy, fluorescence cells, molecular folding |
+| Photonics | `domain-photonics.mp4` | `domain-photonics.webm` | `domain-photonics.webp` | Prisms, fiber optics macro, coherent light beams in dark studio |
+| Cryptography | `domain-crypto.mp4` | `domain-crypto.webm` | `domain-crypto.webp` | Brutalist financial architecture at night, geometric vaults, steel grids |
 | Act III Specimen | `manifesto-logic.mp4` | `manifesto-logic.webm` | `manifesto-logic.webp` | High-contrast MRI/tomography slice, oscilloscope trace, mechanical logic |
 
 ## Encoding Specs

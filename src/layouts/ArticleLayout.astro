@@ -23,7 +23,7 @@ interface Props {
 const { frontmatter } = Astro.props;
 const subtitleText =
   frontmatter.subtitle ||
-  (frontmatter.status ? `${frontmatter.category} · ${frontmatter.status}` : frontmatter.category);
+  (frontmatter.status ? `${frontmatter.category} — ${frontmatter.status}` : frontmatter.category);
 ---
 
 <BaseLayout
@@ -41,12 +41,7 @@ const subtitleText =
       <div class="subpage-chamber-inner" data-reveal>
         <div class="subpage-kicker">
           <a href={`/corpus.html#${frontmatter.sectionId}`}>{frontmatter.category}</a>
-          {frontmatter.status && (
-            <>
-              <span aria-hidden="true">·</span>
-              <span>{frontmatter.status}</span>
-            </>
-          )}
+          {frontmatter.status && <span>{frontmatter.status}</span>}
         </div>
         <h1>{frontmatter.title}</h1>
         <p class="subpage-subtitle">{subtitleText}</p>
@@ -77,7 +72,7 @@ const subtitleText =
             {frontmatter.status && <li>{frontmatter.status}</li>}
             {frontmatter.date && <li>{frontmatter.date}</li>}
             {frontmatter.repository && (
-              <li><a href={frontmatter.repository}>Repository ↗</a></li>
+              <li><a href={frontmatter.repository}>Repository</a></li>
             )}
           </ul>
 

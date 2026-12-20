@@ -22,9 +22,7 @@ const totalEntries = site.sections.reduce((acc, s) => acc + s.items.length, 0);
       <div class="subpage-chamber-inner" data-reveal>
         <div class="subpage-kicker">
           <a href="/index.html">{site.name}</a>
-          <span aria-hidden="true">·</span>
           <span>{site.location}</span>
-          <span aria-hidden="true">·</span>
           <span>{totalEntries} entries</span>
         </div>
         <h1>Lab Archive</h1>
@@ -33,9 +31,7 @@ const totalEntries = site.sections.reduce((acc, s) => acc + s.items.length, 0);
         <nav class="corpus-quick-nav" aria-label="Archive sections">
           {site.sections.map((sec) => (
             <a href={`#${sec.id}`} class="corpus-quick-pill">
-              <span class="corpus-quick-num">{sec.number}</span>
               <span>{sec.title}</span>
-              <span class="corpus-quick-count">{sec.items.length}</span>
             </a>
           ))}
         </nav>
@@ -48,7 +44,6 @@ const totalEntries = site.sections.reduce((acc, s) => acc + s.items.length, 0);
           <section class="regime-section" id={sec.id} aria-labelledby={`heading-${sec.id}`} data-reveal>
             <div class="regime-head">
               <div class="regime-head-left">
-                <span class="regime-num">{sec.number}</span>
                 <h2 class="regime-title" id={`heading-${sec.id}`}>{sec.title}</h2>
               </div>
               <span class="regime-count">{sec.items.length} entries</span>
@@ -56,10 +51,9 @@ const totalEntries = site.sections.reduce((acc, s) => acc + s.items.length, 0);
 
             {sec.id === 'projects' ? (
               <ul class="projects-blueprint-grid">
-                {sec.items.map((item, idx) => (
+                {sec.items.map((item) => (
                   <li class="blueprint-card">
                     <div class="blueprint-top">
-                      <span class="blueprint-id">{sec.number}.{idx + 1}</span>
                       <span class="matrix-glyph">
                         <GlyphTile kind={item.glyph} size={18} />
                       </span>
@@ -76,9 +70,8 @@ const totalEntries = site.sections.reduce((acc, s) => acc + s.items.length, 0);
               </ul>
             ) : (
               <ul class="matrix-list">
-                {sec.items.map((item, idx) => (
+                {sec.items.map((item) => (
                   <li class="matrix-row">
-                    <span class="matrix-index">{sec.number}.{idx + 1}</span>
                     <span class="matrix-glyph">
                       <GlyphTile kind={item.glyph} size={18} />
                     </span>

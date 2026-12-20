@@ -6,10 +6,10 @@ import { site } from '../data/site';
 const totalEntries = site.sections.reduce((acc, s) => acc + s.items.length, 0);
 
 const vignettes = [
-  { id: 'distributed', label: '01 · Distributed', speed: '-42', variant: 'vig-distributed' },
-  { id: 'bioinformatics', label: '02 · Bio Twins', speed: '-96', variant: 'vig-bio' },
-  { id: 'photonics', label: '03 · Photonics', speed: '-64', variant: 'vig-photonics' },
-  { id: 'cryptography', label: '04 · Protocols', speed: '-112', variant: 'vig-crypto' }
+  { id: 'distributed', label: 'Distributed', speed: '-42', variant: 'vig-distributed' },
+  { id: 'bioinformatics', label: 'Bioinformatics', speed: '-96', variant: 'vig-bio' },
+  { id: 'photonics', label: 'Photonics', speed: '-64', variant: 'vig-photonics' },
+  { id: 'cryptography', label: 'Cryptography', speed: '-112', variant: 'vig-crypto' }
 ];
 ---
 
@@ -40,7 +40,7 @@ const vignettes = [
           aria-label="Previous capabilities"
           disabled
         >
-          ←
+          Prev
         </button>
         <button
           type="button"
@@ -48,7 +48,7 @@ const vignettes = [
           data-rail-next
           aria-label="Next capabilities"
         >
-          →
+          Next
         </button>
       </div>
     </div>
@@ -60,7 +60,7 @@ const vignettes = [
             <span class="capability-glyph-box">
               <GlyphTile kind={card.glyph} size={20} />
             </span>
-            <span class="capability-domain">{card.index} · {card.domain}</span>
+            <span class="capability-domain">{card.domain}</span>
           </div>
           <h3 class="capability-card-title">{card.title}</h3>
           <p class="capability-card-summary">{card.summary}</p>
@@ -82,7 +82,6 @@ const vignettes = [
       <div class="pillars-grid">
         {site.pillars.map((pillar) => (
           <article class="pillar-card">
-            <span class="pillar-index">{pillar.index}</span>
             <h3 class="pillar-title">{pillar.title}</h3>
             <p class="pillar-summary">{pillar.summary}</p>
             <p class="pillar-artifact">{pillar.artifact}</p>
@@ -104,15 +103,12 @@ const vignettes = [
         <div class="archive-split-links">
           {site.sections.map((sec) => (
             <a href={`/corpus.html#${sec.id}`} class="archive-chip-link">
-              <span class="archive-chip-num">{sec.number}</span>
               <span>{sec.title}</span>
-              <span class="archive-chip-count">{sec.items.length}</span>
             </a>
           ))}
         </div>
         <a href="/corpus.html" class="btn-dark-pill">
           <span>Open Lab Archive</span>
-          <span aria-hidden="true">→</span>
         </a>
       </article>
 
@@ -123,8 +119,8 @@ const vignettes = [
             <LabEmblem size={42} tone="cobalt" />
             <span>{site.name}</span>
           </div>
-          <p class="cobalt-plate-meta">{site.location} · Independent Research Laboratory</p>
-          <span class="cobalt-plate-cta">About the laboratory ↗</span>
+          <p class="cobalt-plate-meta">Independent Research Laboratory, {site.location}</p>
+          <span class="cobalt-plate-cta">About the laboratory</span>
         </div>
       </a>
     </div>

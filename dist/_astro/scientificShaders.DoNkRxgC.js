@@ -1,11 +1,11 @@
-const F={spacetime:0,photonics:1,distributed:2,bio:3,crypto:4,tomography:5},Y=`#version 300 es
+const T={spacetime:0,photonics:1,distributed:2,bio:3,crypto:4,tomography:5},O=`#version 300 es
 precision highp float;
 layout(location = 0) in vec2 a_pos;
 out vec2 v_uv;
 void main() {
   v_uv = a_pos * 0.5 + 0.5;
   gl_Position = vec4(a_pos, 0.0, 1.0);
-}`,j=`#version 300 es
+}`,Y=`#version 300 es
 precision highp float;
 
 in vec2 v_uv;
@@ -302,33 +302,41 @@ vec3 sceneCrypto(vec2 uv, vec2 p, float t, vec2 ptr) {
   return col;
 }
 
-// 5: Formal Tomography / Oscilloscope Specimen (Act III left annotated plate)
-vec3 sceneTomography(vec2 uv, vec2 p, float t, vec2 ptr) {
-  vec2 q = p * 1.18 + ptr * 0.05;
-  float n1 = fbm(q * 2.8 + vec2(0.0, t * 0.06));
-  float n2 = fbm(q * 5.2 - vec2(t * 0.04, 1.7));
+// 5: Calm architectural contour field (Act III left specimen plate, static to pointer)
+vec3 sceneTomography(vec2 uv, vec2 p, float t) {
+  vec2 drift = vec2(t * 0.018, -t * 0.011);
+  vec2 q = p * vec2(0.95, 1.05);
 
-  // Nested anatomical / phase-space shell silhouette
-  float r = length(q * vec2(1.05, 0.92));
-  float shell = smoothstep(0.76, 0.12, r + (n1 - 0.5) * 0.34);
-  float innerCavity = smoothstep(0.42, 0.08, length((q - vec2(0.06, 0.04)) * vec2(1.15, 1.55)) + (n2 - 0.5) * 0.18);
-  float density = clamp(shell * (0.45 + 0.75 * n2) - innerCavity * 0.55, 0.0, 1.0);
+  float ridge = sin(q.y * 3.1 + q.x * 1.15 + drift.x) * 0.22
+              + cos(q.x * 2.2 - q.y * 0.85 - drift.y * 1.2) * 0.14;
+  float broadField = fbm(q * 1.15 + drift) * 0.52 + ridge * 0.42 + uv.y * 0.58;
 
-  // Fine MRI/oscilloscope iso-density contours
-  float iso = smoothstep(0.06, 0.0, abs(fract(density * 11.0) - 0.5));
-  float scan = 0.88 + 0.12 * sin(uv.y * 220.0 + t * 2.0);
-  float sweep = exp(-26.0 * abs(uv.y - fract(t * 0.12)));
+  float scaled = broadField * 6.5;
+  float dIso = abs(fract(scaled) - 0.5);
+  float fw = max(fwidth(scaled), 0.015);
+  float iso = 1.0 - smoothstep(0.018, 0.018 + fw * 1.35, dIso);
 
-  vec3 col = vec3(0.025, 0.032, 0.046);
-  vec3 slate = vec3(0.32, 0.44, 0.58);
-  vec3 ice = vec3(0.84, 0.90, 0.97);
-  vec3 cobalt = vec3(0.18, 0.45, 0.96);
+  float majorScaled = broadField * 2.167;
+  float dMajor = abs(fract(majorScaled) - 0.5);
+  float majorIso = 1.0 - smoothstep(0.012, 0.012 + max(fwidth(majorScaled), 0.01) * 1.4, dMajor);
 
-  col += mix(slate, ice, density) * density * 0.82 * scan;
-  col += ice * iso * 0.18 * shell;
-  col += cobalt * sweep * 0.35;
-  // Crisp outer tissue/boundary ring
-  col += ice * exp(-80.0 * pow(r + (n1 - 0.5) * 0.24 - 0.56, 2.0)) * 0.22;
+  vec3 abyss = vec3(0.022, 0.029, 0.044);
+  vec3 slate = vec3(0.115, 0.165, 0.245);
+  vec3 slateMid = vec3(0.240, 0.335, 0.465);
+  vec3 ice = vec3(0.760, 0.845, 0.945);
+  vec3 cobaltMute = vec3(0.145, 0.310, 0.620);
+
+  float strataShade = smoothstep(0.15, 1.05, broadField);
+  float glowCenter = exp(-1.35 * dot(p * vec2(0.88, 1.05), p * vec2(0.88, 1.05)));
+
+  vec3 col = mix(abyss, slate, strataShade * 0.68);
+  col = mix(col, mix(slateMid, cobaltMute, 0.35), glowCenter * 0.36 * strataShade);
+
+  col += mix(slateMid, ice, 0.42) * iso * (0.14 + 0.12 * glowCenter);
+  col += ice * majorIso * (0.18 + 0.14 * glowCenter);
+
+  float edgeVig = smoothstep(1.38, 0.32, length(p * vec2(0.92, 0.86)));
+  col *= mix(0.62, 1.0, edgeVig);
   return col;
 }
 
@@ -338,7 +346,7 @@ vec3 evalPreset(int idx, vec2 uv, vec2 p, float t, vec2 ptr) {
   if (idx == 2) return sceneDistributed(uv, p, t, ptr);
   if (idx == 3) return sceneBio(uv, p, t, ptr);
   if (idx == 4) return sceneCrypto(uv, p, t, ptr);
-  return sceneTomography(uv, p, t, ptr);
+  return sceneTomography(uv, p, t);
 }
 
 void main() {
@@ -354,4 +362,4 @@ void main() {
 
   col += bayer4(gl_FragCoord.xy) * (1.2 / 255.0);
   fragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
-}`;function E(t,c,r){const e=t.createShader(c);return e?(t.shaderSource(e,r),t.compileShader(e),t.getShaderParameter(e,t.COMPILE_STATUS)?e:(console.warn("WebGL shader compile warning:",t.getShaderInfoLog(e)),t.deleteShader(e),null)):null}function b(t,c){const r=t.getContext("2d");if(!r)return;const e=t.getBoundingClientRect(),l=Math.max(1,Math.round(e.width)),n=Math.max(1,Math.round(e.height));(t.width!==l||t.height!==n)&&(t.width=l,t.height=n);const o=r.createRadialGradient(l*.52,n*.45,20,l*.5,n*.5,Math.max(l,n)*.72);c==="bio"?(o.addColorStop(0,"#1e4b8f"),o.addColorStop(.55,"#0f2035"),o.addColorStop(1,"#070a10")):c==="photonics"?(o.addColorStop(0,"#1660a8"),o.addColorStop(.55,"#0b1c3a"),o.addColorStop(1,"#060a14")):(o.addColorStop(0,"#1447e6"),o.addColorStop(.45,"#0c1f58"),o.addColorStop(1,"#070b14")),r.fillStyle=o,r.fillRect(0,0,l,n),r.strokeStyle="rgba(180, 210, 255, 0.14)",r.lineWidth=1;const d=48;for(let s=0;s<l;s+=d)r.beginPath(),r.moveTo(s+.5,0),r.lineTo(s+.5,n),r.stroke();for(let s=0;s<n;s+=d)r.beginPath(),r.moveTo(0,s+.5),r.lineTo(l,s+.5),r.stroke()}function W(t,c){const r=window.matchMedia("(prefers-reduced-motion: reduce)").matches,e=t.getContext("webgl2",{alpha:!1,antialias:!1,depth:!1,stencil:!1,powerPreference:c.lowPower?"low-power":"high-performance"});if(!e){let i=c.initialPreset;return b(t,i),{setPreset(a){i=a,b(t,i)},setScroll(){},destroy(){}}}const l=E(e,e.VERTEX_SHADER,Y),n=E(e,e.FRAGMENT_SHADER,j);if(!l||!n)return b(t,c.initialPreset),{setPreset(i){b(t,i)},setScroll(){},destroy(){}};const o=e.createProgram();if(!o)return b(t,c.initialPreset),{setPreset(){},setScroll(){},destroy(){}};if(e.attachShader(o,l),e.attachShader(o,n),e.linkProgram(o),!e.getProgramParameter(o,e.LINK_STATUS))return console.warn("WebGL program link warning:",e.getProgramInfoLog(o)),b(t,c.initialPreset),{setPreset(){},setScroll(){},destroy(){}};const d=e.createVertexArray(),s=e.createBuffer();e.bindVertexArray(d),e.bindBuffer(e.ARRAY_BUFFER,s),e.bufferData(e.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),e.STATIC_DRAW),e.enableVertexAttribArray(0),e.vertexAttribPointer(0,2,e.FLOAT,!1,0,0);const G=e.getUniformLocation(o,"u_res"),D=e.getUniformLocation(o,"u_time"),U=e.getUniformLocation(o,"u_pointer"),z=e.getUniformLocation(o,"u_scroll"),I=e.getUniformLocation(o,"u_presetA"),N=e.getUniformLocation(o,"u_presetB"),V=e.getUniformLocation(o,"u_mix");let u=F[c.initialPreset],m=u,h=0,v=!1,P=0;const X=680;let C=0,R=0,M=0,w=0,y=0,f=0,S=!0,x=!1;const O=performance.now(),H=c.lowPower?1.25:1.75,k=()=>{const i=t.getBoundingClientRect(),a=Math.min(window.devicePixelRatio||1,H),p=Math.max(1,Math.round(i.width*a)),_=Math.max(1,Math.round(i.height*a));(t.width!==p||t.height!==_)&&(t.width=p,t.height=_),e.viewport(0,0,p,_)},g=i=>{if(x)return;if(k(),v){const p=Math.min(1,(i-P)/X);h=p,p>=1&&(u=m,h=0,v=!1)}w+=(R-w)*.08,y+=(M-y)*.08;const a=r?1.6:(i-O)*.001;e.useProgram(o),e.bindVertexArray(d),e.uniform2f(G,t.width,t.height),e.uniform1f(D,a),e.uniform2f(U,w,y),e.uniform1f(z,C),e.uniform1i(I,u),e.uniform1i(N,m),e.uniform1f(V,h),e.drawArrays(e.TRIANGLES,0,6)},B=i=>{x||(S?(g(i),r?f=0:f=requestAnimationFrame(B)):f=0)},A=()=>{x||f||(r?g(performance.now()):f=requestAnimationFrame(B))},L=i=>{const a=t.getBoundingClientRect();a.width<=0||a.height<=0||(R=((i.clientX-a.left)/a.width-.5)*2,M=-((i.clientY-a.top)/a.height-.5)*2)},q=()=>{r?g(performance.now()):k()},T=new IntersectionObserver(i=>{S=!!i[0]?.isIntersecting,S?A():f&&(cancelAnimationFrame(f),f=0)},{rootMargin:"120px 0px"});return T.observe(t),window.addEventListener("resize",q,{passive:!0}),c.interactive!==!1&&window.addEventListener("pointermove",L,{passive:!0}),g(performance.now()),r||A(),{setPreset(i,a=!1){const p=F[i];if(a||r||p===m&&v){(a||r)&&(u=p,m=p,h=0,v=!1,g(performance.now()));return}p===u&&!v||(v&&h>.5&&(u=m),m=p,h=0,v=!0,P=performance.now(),A())},setScroll(i){C=i,r&&g(performance.now())},destroy(){x=!0,f&&cancelAnimationFrame(f),T.disconnect(),window.removeEventListener("resize",q),window.removeEventListener("pointermove",L),e.deleteBuffer(s),e.deleteVertexArray(d),e.deleteProgram(o),e.deleteShader(l),e.deleteShader(n)}}}export{W as m};
+}`;function E(t,c,r){const e=t.createShader(c);return e?(t.shaderSource(e,r),t.compileShader(e),t.getShaderParameter(e,t.COMPILE_STATUS)?e:(console.warn("WebGL shader compile warning:",t.getShaderInfoLog(e)),t.deleteShader(e),null)):null}function x(t,c){const r=t.getContext("2d");if(!r)return;const e=t.getBoundingClientRect(),l=Math.max(1,Math.round(e.width)),n=Math.max(1,Math.round(e.height));(t.width!==l||t.height!==n)&&(t.width=l,t.height=n);const o=r.createRadialGradient(l*.52,n*.45,20,l*.5,n*.5,Math.max(l,n)*.72);c==="bio"?(o.addColorStop(0,"#1e4b8f"),o.addColorStop(.55,"#0f2035"),o.addColorStop(1,"#070a10")):c==="photonics"?(o.addColorStop(0,"#1660a8"),o.addColorStop(.55,"#0b1c3a"),o.addColorStop(1,"#060a14")):(o.addColorStop(0,"#1447e6"),o.addColorStop(.45,"#0c1f58"),o.addColorStop(1,"#070b14")),r.fillStyle=o,r.fillRect(0,0,l,n),r.strokeStyle="rgba(180, 210, 255, 0.14)",r.lineWidth=1;const v=48;for(let s=0;s<l;s+=v)r.beginPath(),r.moveTo(s+.5,0),r.lineTo(s+.5,n),r.stroke();for(let s=0;s<n;s+=v)r.beginPath(),r.moveTo(0,s+.5),r.lineTo(l,s+.5),r.stroke()}function W(t,c){const r=window.matchMedia("(prefers-reduced-motion: reduce)").matches,e=t.getContext("webgl2",{alpha:!1,antialias:!1,depth:!1,stencil:!1,powerPreference:c.lowPower?"low-power":"high-performance"});if(!e){let i=c.initialPreset;return x(t,i),{setPreset(a){i=a,x(t,i)},setScroll(){},destroy(){}}}const l=E(e,e.VERTEX_SHADER,O),n=E(e,e.FRAGMENT_SHADER,Y);if(!l||!n)return x(t,c.initialPreset),{setPreset(i){x(t,i)},setScroll(){},destroy(){}};const o=e.createProgram();if(!o)return x(t,c.initialPreset),{setPreset(){},setScroll(){},destroy(){}};if(e.attachShader(o,l),e.attachShader(o,n),e.linkProgram(o),!e.getProgramParameter(o,e.LINK_STATUS))return console.warn("WebGL program link warning:",e.getProgramInfoLog(o)),x(t,c.initialPreset),{setPreset(){},setScroll(){},destroy(){}};const v=e.createVertexArray(),s=e.createBuffer();e.bindVertexArray(v),e.bindBuffer(e.ARRAY_BUFFER,s),e.bufferData(e.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),e.STATIC_DRAW),e.enableVertexAttribArray(0),e.vertexAttribPointer(0,2,e.FLOAT,!1,0,0);const G=e.getUniformLocation(o,"u_res"),I=e.getUniformLocation(o,"u_time"),D=e.getUniformLocation(o,"u_pointer"),U=e.getUniformLocation(o,"u_scroll"),z=e.getUniformLocation(o,"u_presetA"),V=e.getUniformLocation(o,"u_presetB"),j=e.getUniformLocation(o,"u_mix");let m=T[c.initialPreset],u=m,h=0,d=!1,P=0;const N=680;let C=0,M=0,R=0,w=0,y=0,p=0,S=!0,b=!1;const X=performance.now(),H=c.lowPower?1.25:1.75,k=()=>{const i=t.getBoundingClientRect(),a=Math.min(window.devicePixelRatio||1,H),f=Math.max(1,Math.round(i.width*a)),_=Math.max(1,Math.round(i.height*a));(t.width!==f||t.height!==_)&&(t.width=f,t.height=_),e.viewport(0,0,f,_)},g=i=>{if(b)return;if(k(),d){const f=Math.min(1,(i-P)/N);h=f,f>=1&&(m=u,h=0,d=!1)}w+=(M-w)*.08,y+=(R-y)*.08;const a=r?1.6:(i-X)*.001;e.useProgram(o),e.bindVertexArray(v),e.uniform2f(G,t.width,t.height),e.uniform1f(I,a),e.uniform2f(D,w,y),e.uniform1f(U,C),e.uniform1i(z,m),e.uniform1i(V,u),e.uniform1f(j,h),e.drawArrays(e.TRIANGLES,0,6)},B=i=>{b||(S?(g(i),r?p=0:p=requestAnimationFrame(B)):p=0)},A=()=>{b||p||(r?g(performance.now()):p=requestAnimationFrame(B))},L=i=>{const a=t.getBoundingClientRect();a.width<=0||a.height<=0||(M=((i.clientX-a.left)/a.width-.5)*2,R=-((i.clientY-a.top)/a.height-.5)*2)},q=()=>{r?g(performance.now()):k()},F=new IntersectionObserver(i=>{S=!!i[0]?.isIntersecting,S?A():p&&(cancelAnimationFrame(p),p=0)},{rootMargin:"120px 0px"});return F.observe(t),window.addEventListener("resize",q,{passive:!0}),c.interactive!==!1&&window.addEventListener("pointermove",L,{passive:!0}),g(performance.now()),r||A(),{setPreset(i,a=!1){const f=T[i];if(a||r||f===u&&d){(a||r)&&(m=f,u=f,h=0,d=!1,g(performance.now()));return}f===m&&!d||(d&&h>.5&&(m=u),u=f,h=0,d=!0,P=performance.now(),A())},setScroll(i){C=i,r&&g(performance.now())},destroy(){b=!0,p&&cancelAnimationFrame(p),F.disconnect(),window.removeEventListener("resize",q),window.removeEventListener("pointermove",L),e.deleteBuffer(s),e.deleteVertexArray(v),e.deleteProgram(o),e.deleteShader(l),e.deleteShader(n)}}}export{W as m};

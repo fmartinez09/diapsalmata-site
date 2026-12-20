@@ -44,9 +44,9 @@ const anchorBase = isHome ? '' : '/index.html';
     <div class="footer-col">
       <h2 class="footer-head">Archive</h2>
       <ul class="footer-links">
-        <li><a href="/corpus.html#notes">01 Notes</a></li>
-        <li><a href="/corpus.html#research">02 Research</a></li>
-        <li><a href="/corpus.html#projects">03 Projects</a></li>
+        <li><a href="/corpus.html#notes">Notes</a></li>
+        <li><a href="/corpus.html#research">Research</a></li>
+        <li><a href="/corpus.html#projects">Projects</a></li>
         <li><a href="/corpus.html">Full Lab Archive</a></li>
       </ul>
     </div>
@@ -59,9 +59,9 @@ const anchorBase = isHome ? '' : '/index.html';
           <li><a href={`mailto:${site.contact.email}`}>{site.contact.email}</a></li>
         )}
         {site.contact.github && (
-          <li><a href={site.contact.github}>GitHub ↗</a></li>
+          <li><a href={site.contact.github}>GitHub</a></li>
         )}
-        <li><a href={topTarget}>Back to top ↑</a></li>
+        <li><a href={topTarget}>Back to top</a></li>
       </ul>
     </div>
   </div>
@@ -72,7 +72,7 @@ const anchorBase = isHome ? '' : '/index.html';
 
   <div class="footer-bar">
     <div class="footer-bar-inner">
-      <span>{site.name} · {site.location}</span>
+      <span>{site.name}, {site.location}</span>
       <span>© <span data-current-year>2026</span> {site.name}</span>
     </div>
   </div>

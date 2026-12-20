@@ -18,7 +18,6 @@ import { site } from '../data/site';
       <div class="closing-actions">
         <a href="/corpus.html" class="btn-dark-pill">
           <span>Explore Lab Archive</span>
-          <span class="pill-arrow-box" aria-hidden="true">→</span>
         </a>
         <a href="/about.html" class="closing-text-link">About the laboratory</a>
       </div>
@@ -113,45 +112,6 @@ import { site } from '../data/site';
           ctx.strokeStyle = 'rgba(11, 18, 32, 0.84)';
         }
       }
-
-      // Draw central vertical orthographic verification silhouette & nested boxes
-      const boxes = [
-        { x: -0.34, y: -0.26, w: 0.68, h: 0.52 },
-        { x: -0.62, y: -0.06, w: 1.24, h: 0.16 },
-        { x: -0.18, y: -0.44, w: 0.36, h: 0.88 }
-      ];
-      ctx.strokeStyle = 'rgba(11, 18, 32, 0.88)';
-      ctx.lineWidth = 1.05;
-      boxes.forEach((b, bi) => {
-        const bx = cx + b.x * scale;
-        const by = cy + b.y * scale + Math.sin(t + bi) * 3;
-        const bw = b.w * scale;
-        const bh = b.h * scale;
-        ctx.strokeRect(bx, by, bw, bh);
-      });
-
-      // Small crisp directional triangles (▸ ▾ ◂) evoking technical schematic art
-      const tris = [
-        { x: cx - scale * 0.72, y: cy - scale * 0.08, ang: 0 },
-        { x: cx + scale * 0.76, y: cy + scale * 0.04, ang: Math.PI },
-        { x: cx - scale * 0.18, y: cy - scale * 0.54, ang: Math.PI / 2 },
-        { x: cx + scale * 0.24, y: cy + scale * 0.48, ang: -Math.PI / 2 },
-        { x: cx + scale * 0.04, y: cy - scale * 0.12, ang: 0 },
-        { x: cx - scale * 0.44, y: cy + scale * 0.28, ang: Math.PI / 4 }
-      ];
-      ctx.fillStyle = '#0b1220';
-      tris.forEach((tr) => {
-        ctx.save();
-        ctx.translate(tr.x, tr.y);
-        ctx.rotate(tr.ang);
-        ctx.beginPath();
-        ctx.moveTo(5.5, 0);
-        ctx.lineTo(-4, -4);
-        ctx.lineTo(-4, 4);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-      });
 
       if (!reducedMotion && isVisible) {
         rafId = requestAnimationFrame(draw);
