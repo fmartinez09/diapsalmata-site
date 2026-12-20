@@ -12,10 +12,10 @@ import { site } from '../data/site';
   skipHref="#about-main"
   skipLabel="Skip to content"
 >
-  <Masthead current="about" />
+  <Masthead current="about" initialSurface="obsidian" />
 
   <main id="about-main">
-    <header class="subpage-chamber" data-cobalt-chamber>
+    <header class="subpage-chamber" data-nav-theme="obsidian">
       <div class="subpage-chamber-inner" data-reveal>
         <div class="subpage-kicker">
           <a href="/index.html">{site.name}</a>
@@ -27,7 +27,7 @@ import { site } from '../data/site';
       </div>
     </header>
 
-    <div class="about-shell" data-reveal>
+    <div class="about-shell" data-nav-theme="light" data-reveal>
       <div class="about-sheet">
         {site.about.map((paragraph) => (
           <p>{paragraph}</p>
@@ -36,7 +36,7 @@ import { site } from '../data/site';
         <dl class="about-facts">
           <div>
             <dt>Focus</dt>
-            <dd>Theoretical CS · Systems Engineering</dd>
+            <dd>Formal Verification · Theoretical CS · Empirical Testing</dd>
           </div>
           <div>
             <dt>Location</dt>

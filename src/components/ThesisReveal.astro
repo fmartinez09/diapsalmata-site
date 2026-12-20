@@ -1,0 +1,134 @@
+---
+import { site } from '../data/site';
+import { manifestoVisual } from '../data/media';
+import { resolveMediaSlot } from '../utils/media';
+
+const specimenMedia = resolveMediaSlot(manifestoVisual);
+const words = site.thesis.statement.split(/\s+/);
+---
+
+<section class="thesis-section" data-nav-theme="obsidian" data-thesis-section aria-label="Laboratory thesis">
+  <div class="thesis-inner">
+    <!-- Left: Annotated Scientific Specimen Plate -->
+    <figure class="specimen-frame" aria-label={specimenMedia.caption}>
+      <canvas class="specimen-webgl" data-specimen-webgl aria-hidden="true"></canvas>
+
+      {specimenMedia.hasVideo && (
+        <video
+          class="specimen-video"
+          data-specimen-video
+          poster={specimenMedia.poster}
+          autoplay
+          loop
+          muted
+          playsinline
+          preload="metadata"
+          aria-hidden="true"
+        >
+          {specimenMedia.webm && <source src={specimenMedia.webm} type="video/webm" />}
+          {specimenMedia.mp4 && <source src={specimenMedia.mp4} type="video/mp4" />}
+        </video>
+      )}
+
+      <!-- Minimal tracking reticles & directional markers -->
+      <div class="specimen-overlay" aria-hidden="true">
+        <span class="spec-box sb-1"><i></i></span>
+        <span class="spec-box sb-2"><i></i></span>
+        <span class="spec-box sb-3"><i></i></span>
+        <span class="spec-tri st-1"></span>
+        <span class="spec-tri st-2"></span>
+        <span class="spec-tri st-3"></span>
+        <span class="spec-tag">{specimenMedia.telemetryCode}</span>
+      </div>
+    </figure>
+
+    <!-- Right: Tall Architectural Steel-Cobalt Thesis Card -->
+    <div class="thesis-card" data-thesis-card>
+      <p class="thesis-kicker">
+        <span aria-hidden="true">■</span>
+        <span>Research Thesis</span>
+      </p>
+
+      <blockquote class="thesis-statement" data-thesis-words>
+        {words.map((word) => (
+          <span class="scrub-word">{word}{' '}</span>
+        ))}
+      </blockquote>
+
+      <dl class="thesis-disciplines">
+        {site.thesis.disciplines.map((d) => (
+          <div class="thesis-discipline-item">
+            <dt>{d.label}</dt>
+            <dd>{d.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </div>
+</section>
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { mountScientificShader } from '../scripts/scientificShaders';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  function initThesisReveal() {
+    const section = document.querySelector<HTMLElement>('[data-thesis-section]');
+    if (!section || section.dataset.bound === 'true') return;
+    section.dataset.bound = 'true';
+
+    const specimenCanvas = section.querySelector<HTMLCanvasElement>('[data-specimen-webgl]');
+    const specimenVideo = section.querySelector<HTMLVideoElement>('[data-specimen-video]');
+    const card = section.querySelector<HTMLElement>('[data-thesis-card]');
+    const words = Array.from(section.querySelectorAll<HTMLElement>('.scrub-word'));
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const shader = specimenCanvas
+      ? mountScientificShader(specimenCanvas, {
+          initialPreset: 'tomography',
+          interactive: true,
+          lowPower: true
+        })
+      : null;
+
+    if (specimenVideo) {
+      const mark = () => specimenVideo.classList.add('is-loaded');
+      if (specimenVideo.readyState >= 2) mark();
+      else specimenVideo.addEventListener('canplay', mark, { once: true });
+    }
+
+    let tween: gsap.core.Tween | null = null;
+    if (card && words.length) {
+      if (reducedMotion) {
+        words.forEach((w) => {
+          w.style.opacity = '1';
+        });
+      } else {
+        gsap.set(words, { opacity: 0.22 });
+        tween = gsap.to(words, {
+          opacity: 1,
+          stagger: 0.08,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: card,
+            start: 'top 78%',
+            end: 'center 38%',
+            scrub: 0.6
+          }
+        });
+      }
+    }
+
+    const cleanup = () => {
+      tween?.scrollTrigger?.kill();
+      tween?.kill();
+      shader?.destroy();
+    };
+
+    document.addEventListener('astro:before-swap', cleanup, { once: true });
+  }
+
+  document.addEventListener('astro:page-load', initThesisReveal);
+</script>

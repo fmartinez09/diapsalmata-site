@@ -1,0 +1,215 @@
+---
+import GlyphTile from './GlyphTile.astro';
+import LabEmblem from './LabEmblem.astro';
+import { site } from '../data/site';
+
+const totalEntries = site.sections.reduce((acc, s) => acc + s.items.length, 0);
+
+const vignettes = [
+  { id: 'distributed', label: '01 · Distributed', speed: '-42', variant: 'vig-distributed' },
+  { id: 'bioinformatics', label: '02 · Bio Twins', speed: '-96', variant: 'vig-bio' },
+  { id: 'photonics', label: '03 · Photonics', speed: '-64', variant: 'vig-photonics' },
+  { id: 'cryptography', label: '04 · Protocols', speed: '-112', variant: 'vig-crypto' }
+];
+---
+
+<section class="gallery-section" data-nav-theme="light" data-gallery-section>
+  <!-- Floating Parallax Domain Vignettes -->
+  <div class="gallery-vignettes" aria-hidden="true">
+    {vignettes.map((v) => (
+      <div class:list={['vignette-tile', v.variant]} data-parallax-y={v.speed}>
+        <div class="vignette-grid"></div>
+        <span class="vignette-label">{v.label}</span>
+      </div>
+    ))}
+  </div>
+
+  <!-- Interactive Horizontal Capability Rail -->
+  <div class="capability-block">
+    <div class="capability-head">
+      <div class="capability-title-wrap">
+        <p class="section-eyebrow">Focus &amp; Capabilities</p>
+        <h2 class="capability-title">Built for systems where failure is structural.</h2>
+      </div>
+
+      <div class="rail-controls" aria-label="Scroll capability cards">
+        <button
+          type="button"
+          class="rail-arrow"
+          data-rail-prev
+          aria-label="Previous capabilities"
+          disabled
+        >
+          ←
+        </button>
+        <button
+          type="button"
+          class="rail-arrow"
+          data-rail-next
+          aria-label="Next capabilities"
+        >
+          →
+        </button>
+      </div>
+    </div>
+
+    <div class="capability-track" data-rail-track tabindex="0" aria-label="Capabilities carousel">
+      {site.capabilities.map((card) => (
+        <article class="capability-card">
+          <div class="capability-card-top">
+            <span class="capability-glyph-box">
+              <GlyphTile kind={card.glyph} size={20} />
+            </span>
+            <span class="capability-domain">{card.index} · {card.domain}</span>
+          </div>
+          <h3 class="capability-card-title">{card.title}</h3>
+          <p class="capability-card-summary">{card.summary}</p>
+        </article>
+      ))}
+    </div>
+  </div>
+
+  <!-- Methodology White Bento Container -->
+  <div class="methodology-wrap" id="methodology">
+    <div class="methodology-sheet">
+      <div class="methodology-head">
+        <p class="section-eyebrow">Methodology</p>
+        <h2 class="methodology-title">
+          Bridging formal theory and <span class="text-cobalt">empirical systems.</span>
+        </h2>
+      </div>
+
+      <div class="pillars-grid">
+        {site.pillars.map((pillar) => (
+          <article class="pillar-card">
+            <span class="pillar-index">{pillar.index}</span>
+            <h3 class="pillar-title">{pillar.title}</h3>
+            <p class="pillar-summary">{pillar.summary}</p>
+            <p class="pillar-artifact">{pillar.artifact}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+
+    <!-- Archive Split Feature (2-column editorial bento) -->
+    <div class="archive-split">
+      <article class="archive-split-light">
+        <p class="section-eyebrow">Laboratory Archive</p>
+        <h3 class="archive-split-title">Notes, Research, and Projects</h3>
+        <p class="archive-split-body">
+          The working corpus documents {totalEntries} cataloged entries spanning partial-trace
+          sampling, subtoposes, coalgebras, deterministic simulation testing, and observability
+          prototypes.
+        </p>
+        <div class="archive-split-links">
+          {site.sections.map((sec) => (
+            <a href={`/corpus.html#${sec.id}`} class="archive-chip-link">
+              <span class="archive-chip-num">{sec.number}</span>
+              <span>{sec.title}</span>
+              <span class="archive-chip-count">{sec.items.length}</span>
+            </a>
+          ))}
+        </div>
+        <a href="/corpus.html" class="btn-dark-pill">
+          <span>Open Lab Archive</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </article>
+
+      <a href="/about.html" class="archive-split-cobalt">
+        <div class="cobalt-plate-grid" aria-hidden="true"></div>
+        <div class="cobalt-plate-center">
+          <div class="cobalt-plate-brand">
+            <LabEmblem size={42} tone="cobalt" />
+            <span>{site.name}</span>
+          </div>
+          <p class="cobalt-plate-meta">{site.location} · Independent Research Laboratory</p>
+          <span class="cobalt-plate-cta">About the laboratory ↗</span>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  function initGallery() {
+    const section = document.querySelector<HTMLElement>('[data-gallery-section]');
+    if (!section || section.dataset.bound === 'true') return;
+    section.dataset.bound = 'true';
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const parallaxNodes = Array.from(section.querySelectorAll<HTMLElement>('[data-parallax-y]'));
+    const tweens: gsap.core.Tween[] = [];
+
+    if (!reducedMotion) {
+      parallaxNodes.forEach((node) => {
+        const yTarget = Number(node.dataset.parallaxY || '-48');
+        tweens.push(
+          gsap.to(node, {
+            y: yTarget,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: section,
+              start: 'top bottom',
+              end: 'top 15%',
+              scrub: 0.7
+            }
+          })
+        );
+      });
+    }
+
+    // Horizontal capability rail navigation
+    const track = section.querySelector<HTMLElement>('[data-rail-track]');
+    const prevBtn = section.querySelector<HTMLButtonElement>('[data-rail-prev]');
+    const nextBtn = section.querySelector<HTMLButtonElement>('[data-rail-next]');
+
+    const updateButtons = () => {
+      if (!track || !prevBtn || !nextBtn) return;
+      const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth - 4);
+      prevBtn.disabled = track.scrollLeft <= 4;
+      nextBtn.disabled = track.scrollLeft >= maxScroll;
+    };
+
+    const stepSize = () => {
+      if (!track) return 360;
+      const firstCard = track.querySelector<HTMLElement>('.capability-card');
+      return firstCard ? firstCard.getBoundingClientRect().width + 18 : 360;
+    };
+
+    const onPrev = () => track?.scrollBy({ left: -stepSize(), behavior: 'smooth' });
+    const onNext = () => track?.scrollBy({ left: stepSize(), behavior: 'smooth' });
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowLeft') onPrev();
+      if (e.key === 'ArrowRight') onNext();
+    };
+
+    prevBtn?.addEventListener('click', onPrev);
+    nextBtn?.addEventListener('click', onNext);
+    track?.addEventListener('scroll', updateButtons, { passive: true });
+    track?.addEventListener('keydown', onKey);
+    window.addEventListener('resize', updateButtons, { passive: true });
+    updateButtons();
+
+    const cleanup = () => {
+      tweens.forEach((tw) => {
+        tw.scrollTrigger?.kill();
+        tw.kill();
+      });
+      prevBtn?.removeEventListener('click', onPrev);
+      nextBtn?.removeEventListener('click', onNext);
+      track?.removeEventListener('scroll', updateButtons);
+      track?.removeEventListener('keydown', onKey);
+      window.removeEventListener('resize', updateButtons);
+    };
+
+    document.addEventListener('astro:before-swap', cleanup, { once: true });
+  }
+
+  document.addEventListener('astro:page-load', initGallery);
+</script>

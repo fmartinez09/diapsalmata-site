@@ -3,80 +3,66 @@ import LabEmblem from './LabEmblem.astro';
 import { site } from '../data/site';
 
 interface Props {
-  current?: 'home' | 'notes' | 'research' | 'projects' | 'about';
+  current?: 'home' | 'corpus' | 'notes' | 'research' | 'projects' | 'about';
+  initialSurface?: 'light' | 'obsidian' | 'slate';
 }
 
-const { current = 'home' } = Astro.props;
+const { current = 'home', initialSurface = current === 'home' ? 'light' : 'obsidian' } = Astro.props;
 const isHome = current === 'home';
 const homeHref = isHome ? '#top' : '/index.html';
-const sectionBase = isHome ? '' : '/index.html';
+const anchorBase = isHome ? '' : '/index.html';
 ---
 
-<header class="site-masthead" data-masthead data-surface="cobalt">
+<header class="site-masthead" data-masthead data-surface={initialSurface}>
   <div class="masthead-inner">
     <a href={homeHref} class="masthead-brand">
-      <LabEmblem size={19} tone="cobalt" />
+      <LabEmblem size={19} tone={initialSurface === 'light' ? 'cryo' : 'cobalt'} />
       <span>{site.name}</span>
     </a>
 
     <nav class="masthead-nav" aria-label="Main navigation">
-      {site.sections.map((sec) => (
-        <a
-          href={`${sectionBase}#${sec.id}`}
-          data-nav-sec={sec.id}
-          aria-current={current === sec.id ? 'page' : undefined}
-        >
-          <span class="nav-num">{sec.number}</span>
-          <span>{sec.title}</span>
-        </a>
-      ))}
+      <a href={`${anchorBase}#approach`}>Approach</a>
+      <a href={`${anchorBase}#domains`}>Domains</a>
+      <a href={`${anchorBase}#methodology`}>Methodology</a>
+      <a
+        href="/corpus.html"
+        aria-current={current === 'corpus' || current === 'notes' || current === 'research' || current === 'projects' ? 'page' : undefined}
+      >
+        Archive
+      </a>
+      <a href="/about.html" aria-current={current === 'about' ? 'page' : undefined}>About</a>
     </nav>
 
     <div class="masthead-actions">
-      <span class="masthead-origin">{site.location}</span>
-      <a
-        href="/about.html"
-        class="masthead-cta"
-        aria-current={current === 'about' ? 'page' : undefined}
-      >
-        About
-      </a>
+      <a href="/corpus.html" class="masthead-cta">Lab Archive</a>
     </div>
   </div>
 </header>
 
 <script>
   function setupMasthead() {
-    const header = document.querySelector('[data-masthead]') as HTMLElement | null;
+    const header = document.querySelector<HTMLElement>('[data-masthead]');
     if (!header || header.dataset.bound === 'true') return;
     header.dataset.bound = 'true';
 
-    const navLinks = Array.from(header.querySelectorAll<HTMLAnchorElement>('[data-nav-sec]'));
-    const sections = ['notes', 'research', 'projects']
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => Boolean(el));
+    const themedSections = Array.from(
+      document.querySelectorAll<HTMLElement>('[data-nav-theme]')
+    );
 
     const sync = () => {
-      const chamber = document.querySelector('[data-cobalt-chamber]') as HTMLElement | null;
-      if (chamber) {
-        const bottom = chamber.getBoundingClientRect().bottom;
-        header.dataset.surface = bottom <= 56 ? 'cryo' : 'cobalt';
-      } else {
-        header.dataset.surface = window.scrollY > 220 ? 'cryo' : 'cobalt';
-      }
-
-      if (sections.length) {
-        let active = '';
-        for (const sec of sections) {
-          const r = sec.getBoundingClientRect();
-          if (r.top <= window.innerHeight * 0.42) {
-            active = sec.id;
-          }
+      const probeY = 34;
+      let activeTheme: string | null = null;
+      for (const sec of themedSections) {
+        const rect = sec.getBoundingClientRect();
+        if (rect.top <= probeY && rect.bottom > probeY) {
+          activeTheme = sec.dataset.navTheme || null;
+          break;
         }
-        if (header.dataset.surface === 'cobalt') active = '';
-        navLinks.forEach((a) => {
-          a.dataset.inview = String(a.dataset.navSec === active);
-        });
+      }
+      if (activeTheme) {
+        header.dataset.surface = activeTheme;
+      } else {
+        header.dataset.surface = window.scrollY > 24 ? 'light' : header.dataset.surface || 'light';
       }
     };
 

@@ -1,0 +1,801 @@
+---
+import { site } from '../data/site';
+import { domainMedia } from '../data/media';
+import { resolveMediaMap } from '../utils/media';
+
+const mediaByDomain = resolveMediaMap(domainMedia);
+const domainPayloads = site.domains.map((d) => ({
+  id: d.id,
+  index: d.index,
+  kicker: d.kicker,
+  title: d.title,
+  shaderPreset: mediaByDomain[d.id].shaderPreset,
+  plateCode: d.plateCode,
+  hasVideo: mediaByDomain[d.id].hasVideo
+}));
+const domainsJson = JSON.stringify(domainPayloads);
+---
+
+<section
+  class="optical-stage-section"
+  id="approach"
+  data-nav-theme="obsidian"
+  data-optical-section
+  data-domains={domainsJson}
+  aria-label="Verification architecture and research domains"
+>
+  <div class="optical-pinned-viewport" data-optical-viewport>
+    <!-- Subtle obsidian coordinate ambient wash -->
+    <div class="optical-bg-wash" aria-hidden="true"></div>
+
+    <!-- True 3D wireframe plates & dashed witness rays (Retina 2D Canvas) -->
+    <canvas class="optical-vector-canvas" data-plates-vector aria-hidden="true"></canvas>
+
+    <!-- Anchored 3D Middle Media Plate (CSS 3D synced with vector canvas math) -->
+    <div class="optical-rig-layer" aria-hidden="true">
+      <div class="optical-media-plate" data-media-plate>
+        <canvas class="optical-plate-webgl" data-plate-webgl></canvas>
+
+        {site.domains.map((domain, idx) => {
+          const media = mediaByDomain[domain.id];
+          return media.hasVideo ? (
+            <video
+              class:list={['optical-plate-video', idx === 0 && 'is-active']}
+              data-plate-video={domain.id}
+              poster={media.poster}
+              loop
+              muted
+              playsinline
+              preload="metadata"
+            >
+              {media.webm && <source src={media.webm} type="video/webm" />}
+              {media.mp4 && <source src={media.mp4} type="video/mp4" />}
+            </video>
+          ) : null;
+        })}
+
+        <div class="optical-plate-sheen"></div>
+        <div class="optical-plate-corner-meta">
+          <span data-plate-label>01 · Distributed Systems</span>
+          <span data-plate-code>INV · STRICT-SER</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Beat 0: Centered editorial caption below stacked plates -->
+    <div class="optical-intro-caption" data-stage-intro>
+      <h2 class="optical-intro-title">{site.opticalIntro.title}</h2>
+      <p class="optical-intro-sub">{site.opticalIntro.subtitle}</p>
+    </div>
+
+    <!-- Beats 1–4: Left narrative panel stack -->
+    <div class="optical-domains-rail" id="domains" data-domain-panels>
+      <!-- Mobile/reduced-motion direct selector tabs -->
+      <div class="optical-mobile-tabs" role="tablist" aria-label="Research domains">
+        {site.domains.map((domain, idx) => (
+          <button
+            type="button"
+            class:list={['optical-mobile-tab', idx === 0 && 'is-active']}
+            data-beat-btn={idx + 1}
+            role="tab"
+            aria-selected={idx === 0 ? 'true' : 'false'}
+          >
+            {domain.index}
+          </button>
+        ))}
+      </div>
+
+      <div class="optical-panels-stack">
+        {site.domains.map((domain, idx) => (
+          <article
+            class:list={['optical-domain-panel', idx === 0 && 'is-active']}
+            data-domain-panel={idx}
+          >
+            <p class="optical-panel-kicker">
+              <span class="kicker-tri" aria-hidden="true">◁</span>
+              <span>{domain.kicker}</span>
+            </p>
+            <h3 class="optical-panel-title">{domain.title}</h3>
+            <p class="optical-panel-summary">{domain.summary}</p>
+            <div class="optical-panel-chips">
+              {domain.methods.map((method) => (
+                <span class="optical-chip">{method}</span>
+              ))}
+            </div>
+            <div class="optical-panel-actions">
+              <a href="#methodology" class="btn-outline-ice">
+                <span>Methodology</span>
+                <span aria-hidden="true">↓</span>
+              </a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+
+    <!-- Bottom Beat Navigator & Progress -->
+    <nav class="optical-beat-nav" aria-label="Verification domain stages">
+      <button type="button" class="beat-pill is-active" data-beat-jump="0">
+        <span class="beat-num">00</span>
+        <span class="beat-text">Overview</span>
+      </button>
+      {site.domains.map((domain, idx) => (
+        <button type="button" class="beat-pill" data-beat-jump={idx + 1}>
+          <span class="beat-num">{domain.index}</span>
+          <span class="beat-text">{domain.id === 'cryptography' ? 'Crypto & Banking' : domain.id === 'bioinformatics' ? 'Bioinformatics' : domain.id === 'photonics' ? 'Photonics' : 'Distributed'}</span>
+        </button>
+      ))}
+    </nav>
+  </div>
+</section>
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { mountScientificShader } from '../scripts/scientificShaders';
+  import type { ShaderPreset } from '../data/media';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  interface DomainPayload {
+    id: string;
+    index: string;
+    kicker: string;
+    title: string;
+    shaderPreset: ShaderPreset;
+    plateCode: string[];
+    hasVideo: boolean;
+  }
+
+  interface Vec3 {
+    x: number;
+    y: number;
+    z: number;
+  }
+
+  function lerp(a: number, b: number, t: number) {
+    return a + (b - a) * t;
+  }
+
+  function smoothstep(edge0: number, edge1: number, x: number) {
+    const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+    return t * t * (3 - 2 * t);
+  }
+
+  function projectPoint(
+    p: Vec3,
+    cx: number,
+    cy: number,
+    rotXDeg: number,
+    rotYDeg: number,
+    fov: number
+  ) {
+    const rx = (rotXDeg * Math.PI) / 180;
+    const ry = (rotYDeg * Math.PI) / 180;
+    // Apply rotateX then rotateY (matches CSS transform: rotateY() rotateX())
+    const cosX = Math.cos(rx);
+    const sinX = Math.sin(rx);
+    const y1 = p.y * cosX - p.z * sinX;
+    const z1 = p.y * sinX + p.z * cosX;
+
+    const cosY = Math.cos(ry);
+    const sinY = Math.sin(ry);
+    const x2 = p.x * cosY + z1 * sinY;
+    const z2 = -p.x * sinY + z1 * cosY;
+
+    const scale = fov / Math.max(120, fov - z2);
+    return {
+      x: cx + x2 * scale,
+      y: cy + y1 * scale,
+      s: scale,
+      z: z2
+    };
+  }
+
+  function traceRoundedPlate(
+    ctx: CanvasRenderingContext2D,
+    halfW: number,
+    halfH: number,
+    radius: number,
+    z: number,
+    cx: number,
+    cy: number,
+    rotX: number,
+    rotY: number,
+    fov: number
+  ) {
+    const r = Math.min(radius, halfW * 0.4, halfH * 0.4);
+    const corners = [
+      { cx: halfW - r, cy: -halfH + r, a0: -Math.PI / 2, a1: 0 },
+      { cx: halfW - r, cy: halfH - r, a0: 0, a1: Math.PI / 2 },
+      { cx: -halfW + r, cy: halfH - r, a0: Math.PI / 2, a1: Math.PI },
+      { cx: -halfW + r, cy: -halfH + r, a0: Math.PI, a1: Math.PI * 1.5 }
+    ];
+    ctx.beginPath();
+    let started = false;
+    corners.forEach((c) => {
+      const segs = 7;
+      for (let i = 0; i <= segs; i++) {
+        const ang = lerp(c.a0, c.a1, i / segs);
+        const pt = projectPoint(
+          { x: c.cx + Math.cos(ang) * r, y: c.cy + Math.sin(ang) * r, z },
+          cx,
+          cy,
+          rotX,
+          rotY,
+          fov
+        );
+        if (!started) {
+          ctx.moveTo(pt.x, pt.y);
+          started = true;
+        } else {
+          ctx.lineTo(pt.x, pt.y);
+        }
+      }
+    });
+    ctx.closePath();
+  }
+
+  function drawFiducialTriangle(
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    size: number,
+    dir: number,
+    color: string
+  ) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(dir);
+    ctx.beginPath();
+    ctx.moveTo(size, 0);
+    ctx.lineTo(-size * 0.75, -size * 0.75);
+    ctx.lineTo(-size * 0.75, size * 0.75);
+    ctx.closePath();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function initOpticalPlates() {
+    const section = document.querySelector<HTMLElement>('[data-optical-section]');
+    if (!section || section.dataset.bound === 'true') return;
+    section.dataset.bound = 'true';
+
+    const viewport = section.querySelector<HTMLElement>('[data-optical-viewport]');
+    const vectorCanvas = section.querySelector<HTMLCanvasElement>('[data-plates-vector]');
+    const mediaPlate = section.querySelector<HTMLElement>('[data-media-plate]');
+    const plateWebgl = section.querySelector<HTMLCanvasElement>('[data-plate-webgl]');
+    const introCaption = section.querySelector<HTMLElement>('[data-stage-intro]');
+    const panels = Array.from(section.querySelectorAll<HTMLElement>('[data-domain-panel]'));
+    const beatJumpBtns = Array.from(section.querySelectorAll<HTMLButtonElement>('[data-beat-jump]'));
+    const mobileTabs = Array.from(section.querySelectorAll<HTMLButtonElement>('[data-beat-btn]'));
+    const plateLabel = section.querySelector<HTMLElement>('[data-plate-label]');
+    const plateCode = section.querySelector<HTMLElement>('[data-plate-code]');
+    const plateVideos = Array.from(section.querySelectorAll<HTMLVideoElement>('[data-plate-video]'));
+
+    const domains: DomainPayload[] = JSON.parse(section.dataset.domains || '[]');
+    if (!viewport || !vectorCanvas || !mediaPlate || !domains.length) return;
+
+    const ctx = vectorCanvas.getContext('2d');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isDesktop = () => window.matchMedia('(min-width: 961px)').matches && !reducedMotion;
+
+    const shader = plateWebgl
+      ? mountScientificShader(plateWebgl, {
+          initialPreset: domains[0].shaderPreset,
+          interactive: true
+        })
+      : null;
+
+    let currentBeat = 0; // 0 = centered overview, 1..4 = domains 0..3
+    let scrollProgress = 0;
+    let pointerX = 0;
+    let pointerY = 0;
+    let smoothPtrX = 0;
+    let smoothPtrY = 0;
+    let rafId = 0;
+    let isVisible = true;
+    let destroyed = false;
+    let st: ScrollTrigger | null = null;
+    const startTime = performance.now();
+
+    const applyDomainMedia = (domainIdx: number) => {
+      const domain = domains[domainIdx];
+      if (!domain) return;
+      shader?.setPreset(domain.shaderPreset);
+      if (plateLabel) plateLabel.textContent = domain.kicker;
+      if (plateCode) plateCode.textContent = domain.plateCode[0] || '';
+      plateVideos.forEach((vid) => {
+        const match = vid.dataset.plateVideo === domain.id;
+        vid.classList.toggle('is-active', match);
+        if (match) vid.play().catch(() => {});
+        else vid.pause();
+      });
+    };
+
+    const setActiveBeatUI = (beat: number) => {
+      const clamped = Math.max(0, Math.min(4, beat));
+      if (clamped !== currentBeat) {
+        currentBeat = clamped;
+        const domainIdx = clamped === 0 ? 0 : clamped - 1;
+        applyDomainMedia(domainIdx);
+      }
+
+      beatJumpBtns.forEach((btn) => {
+        const val = Number(btn.dataset.beatJump);
+        btn.classList.toggle('is-active', val === clamped);
+      });
+
+      const mobileDomainIdx = clamped === 0 ? 0 : clamped - 1;
+      mobileTabs.forEach((btn, i) => {
+        const active = i === mobileDomainIdx;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-selected', String(active));
+      });
+
+      panels.forEach((panel, i) => {
+        const isActive = clamped === 0 ? false : i === clamped - 1;
+        panel.classList.toggle('is-active', isActive);
+        if (!isDesktop()) {
+          panel.classList.toggle('is-active', i === mobileDomainIdx);
+        }
+      });
+    };
+
+    const getRigState = (w: number, h: number, desktopMode: boolean) => {
+      if (!desktopMode) {
+        const plateW = Math.min(w * 0.72, 460);
+        const plateH = plateW * 0.62;
+        return {
+          cx: w * 0.5,
+          cy: Math.min(h * 0.34, 240),
+          halfW: plateW * 0.5,
+          halfH: plateH * 0.5,
+          rotX: 5 + smoothPtrY * 3,
+          rotY: -18 + smoothPtrX * 5,
+          fov: 1400,
+          zBack: -95,
+          zFront1: 52,
+          zFront2: 96,
+          spread: 1
+        };
+      }
+
+      // Desktop scroll choreography:
+      // 0.00 -> 0.16 : Centered wide 3D plate stack (Beat 0)
+      // 0.16 -> 0.30 : Smoothly shifts right & deepens 3D angle as left domain panel enters
+      // 0.30 -> 1.00 : Cycles gently through beats 1..4 on the right
+      const shift = smoothstep(0.14, 0.28, scrollProgress);
+      const baseW = Math.min(w * 0.44, 600);
+      const plateW = lerp(baseW * 1.04, baseW * 0.94, shift);
+      const plateH = plateW * 0.625;
+
+      const cx = lerp(w * 0.5, w * 0.64, shift);
+      const cy = lerp(h * 0.43, h * 0.50, shift);
+      const rotY = lerp(-24, -34, shift) + Math.sin(scrollProgress * Math.PI * 3) * 4.5 + smoothPtrX * 5;
+      const rotX = lerp(4, 7, shift) + Math.cos(scrollProgress * Math.PI * 2) * 2.0 - smoothPtrY * 3.5;
+
+      return {
+        cx,
+        cy,
+        halfW: plateW * 0.5,
+        halfH: plateH * 0.5,
+        rotX,
+        rotY,
+        fov: 1400,
+        zBack: -lerp(110, 155, shift),
+        zFront1: lerp(56, 86, shift),
+        zFront2: lerp(104, 148, shift),
+        spread: lerp(0.85, 1.0, shift)
+      };
+    };
+
+    const drawDomainOverlay = (
+      c: CanvasRenderingContext2D,
+      domainIdx: number,
+      state: ReturnType<typeof getRigState>,
+      time: number
+    ) => {
+      const { cx, cy, halfW, halfH, rotX, rotY, fov, zBack, zFront1, zFront2 } = state;
+      const project = (x: number, y: number, z: number) =>
+        projectPoint({ x, y, z }, cx, cy, rotX, rotY, fov);
+
+      // 1. Back plate frame + technical telemetry ticks
+      traceRoundedPlate(c, halfW * 1.03, halfH * 1.03, 22, zBack, cx, cy, rotX, rotY, fov);
+      c.strokeStyle = 'rgba(196, 218, 255, 0.34)';
+      c.lineWidth = 1;
+      c.stroke();
+
+      if (state.halfW >= 180) {
+        const domain = domains[domainIdx] || domains[0];
+        c.font = '500 9.5px "Geist Mono Variable", ui-monospace, monospace';
+        c.fillStyle = 'rgba(205, 224, 255, 0.52)';
+        c.textBaseline = 'middle';
+        domain.plateCode.forEach((code, idx) => {
+          const py = lerp(-halfH * 0.68, halfH * 0.68, idx / Math.max(1, domain.plateCode.length - 1));
+          const pt = project(halfW * 0.72, py, zBack);
+          c.fillText(code, pt.x - 16, pt.y);
+        });
+      }
+
+      // 2. Dashed witness rays piercing from Front2 -> Media -> Back plane
+      const rayCount = 8;
+      const rays: Array<{ fx: number; fy: number; bx: number; by: number }> = [];
+      for (let i = 0; i < rayCount; i++) {
+        const t = i / (rayCount - 1);
+        const side = i % 2 === 0 ? -1 : 1;
+        const fy = lerp(-halfH * 0.74, halfH * 0.74, t);
+        const fx = side * halfW * (0.28 + 0.34 * ((i * 0.37) % 1));
+        const bx = fx * 1.15;
+        const by = fy * 0.96 + Math.sin(time * 0.7 + i) * 6;
+        rays.push({ fx, fy, bx, by });
+      }
+
+      rays.forEach((r, i) => {
+        const pFront = project(r.fx, r.fy, zFront2);
+        const pBack = project(r.bx, r.by, zBack);
+        c.save();
+        c.setLineDash([3, 5]);
+        c.strokeStyle = i % 3 === 0 ? 'rgba(116, 174, 255, 0.52)' : 'rgba(222, 236, 255, 0.28)';
+        c.lineWidth = 1;
+        c.beginPath();
+        c.moveTo(pFront.x, pFront.y);
+        c.lineTo(pBack.x, pBack.y);
+        c.stroke();
+        c.setLineDash([]);
+        drawFiducialTriangle(
+          c,
+          pFront.x,
+          pFront.y,
+          4.2,
+          Math.atan2(pBack.y - pFront.y, pBack.x - pFront.x),
+          'rgba(222, 236, 255, 0.65)'
+        );
+        drawFiducialTriangle(
+          c,
+          pBack.x,
+          pBack.y,
+          3.4,
+          Math.atan2(pFront.y - pBack.y, pFront.x - pBack.x),
+          'rgba(116, 174, 255, 0.62)'
+        );
+        c.restore();
+      });
+
+      // 3. Intermediate translucent front frame 1
+      traceRoundedPlate(c, halfW * 1.0, halfH * 1.0, 20, zFront1, cx, cy, rotX, rotY, fov);
+      c.strokeStyle = 'rgba(220, 234, 255, 0.22)';
+      c.lineWidth = 1;
+      c.stroke();
+
+      // 4. Primary front analytical wireframe plate (zFront2) with domain-specific geometry
+      traceRoundedPlate(c, halfW * 1.01, halfH * 1.01, 20, zFront2, cx, cy, rotX, rotY, fov);
+      c.strokeStyle = 'rgba(232, 241, 255, 0.66)';
+      c.lineWidth = 1.15;
+      c.stroke();
+
+      c.strokeStyle = 'rgba(226, 238, 255, 0.56)';
+      c.lineWidth = 0.95;
+
+      if (domainIdx === 0) {
+        // Distributed Systems: topological partition contours + transactional span waterfall
+        for (let band = 0; band < 7; band++) {
+          const yBase = lerp(-halfH * 0.72, halfH * 0.72, band / 6);
+          c.beginPath();
+          for (let s = 0; s <= 40; s++) {
+            const u = s / 40;
+            const x = lerp(-halfW * 0.88, halfW * 0.88, u);
+            const warp =
+              Math.sin(u * Math.PI * 3.0 + band * 0.9 + time * 0.35) * 16 +
+              Math.cos(u * Math.PI * 7.0 - band * 1.1) * 6;
+            const pt = project(x, yBase + warp, zFront2);
+            if (s === 0) c.moveTo(pt.x, pt.y);
+            else c.lineTo(pt.x, pt.y);
+          }
+          c.strokeStyle = band % 2 === 0 ? 'rgba(232, 241, 255, 0.52)' : 'rgba(98, 158, 255, 0.58)';
+          c.stroke();
+        }
+        // Horizontal span bars on Front1
+        c.strokeStyle = 'rgba(235, 244, 255, 0.65)';
+        c.lineWidth = 1.4;
+        for (let k = 0; k < 5; k++) {
+          const sy = lerp(-halfH * 0.56, halfH * 0.56, k / 4);
+          const x0 = lerp(-halfW * 0.7, halfW * 0.05, ((k * 0.31) % 1));
+          const x1 = x0 + halfW * (0.45 + 0.25 * Math.sin(time * 0.4 + k));
+          const p0 = project(x0, sy, zFront1);
+          const p1 = project(Math.min(x1, halfW * 0.82), sy, zFront1);
+          c.beginPath();
+          c.moveTo(p0.x, p0.y);
+          c.lineTo(p1.x, p1.y);
+          c.stroke();
+        }
+      } else if (domainIdx === 1) {
+        // Bioinformatics: organic closed-loop cellular/topographic isolines + inferred automaton states
+        const blobs = [
+          { bx: -halfW * 0.34, by: -halfH * 0.16, r: halfH * 0.44, k: 3 },
+          { bx: halfW * 0.24, by: halfH * 0.14, r: halfH * 0.38, k: 4 },
+          { bx: -halfW * 0.05, by: halfH * 0.36, r: halfH * 0.25, k: 5 },
+          { bx: halfW * 0.38, by: -halfH * 0.34, r: halfH * 0.22, k: 3 }
+        ];
+        blobs.forEach((b, bi) => {
+          for (let ring = 0; ring < 3; ring++) {
+            const rr = b.r * (0.48 + ring * 0.28);
+            c.beginPath();
+            for (let s = 0; s <= 48; s++) {
+              const ang = (s / 48) * Math.PI * 2;
+              const mod =
+                1 +
+                0.18 * Math.sin(ang * b.k + time * 0.4 + bi) +
+                0.08 * Math.cos(ang * (b.k + 2) - time * 0.3);
+              const px = b.bx + Math.cos(ang) * rr * mod;
+              const py = b.by + Math.sin(ang) * rr * mod;
+              const pt = project(px, py, zFront2);
+              if (s === 0) c.moveTo(pt.x, pt.y);
+              else c.lineTo(pt.x, pt.y);
+            }
+            c.closePath();
+            c.strokeStyle =
+              ring === 2 ? 'rgba(226, 238, 255, 0.56)' : 'rgba(130, 194, 240, 0.46)';
+            c.stroke();
+          }
+        });
+      } else if (domainIdx === 2) {
+        // Photonics: concentric interferometric wavefronts + refracted beam rays
+        const srcs = [
+          { sx: -halfW * 0.4, sy: -halfH * 0.12 },
+          { sx: halfW * 0.35, sy: halfH * 0.18 }
+        ];
+        srcs.forEach((src, si) => {
+          for (let ring = 1; ring <= 6; ring++) {
+            const r = ((ring * 32 + time * 14) % (halfW * 0.88)) + 16;
+            c.beginPath();
+            for (let s = 0; s <= 44; s++) {
+              const ang = (s / 44) * Math.PI * 2;
+              const px = Math.max(-halfW * 0.92, Math.min(halfW * 0.92, src.sx + Math.cos(ang) * r));
+              const py = Math.max(-halfH * 0.92, Math.min(halfH * 0.92, src.sy + Math.sin(ang) * r * 0.8));
+              const pt = project(px, py, zFront2);
+              if (s === 0) c.moveTo(pt.x, pt.y);
+              else c.lineTo(pt.x, pt.y);
+            }
+            c.strokeStyle = si === 0 ? 'rgba(126, 212, 255, 0.44)' : 'rgba(232, 242, 255, 0.34)';
+            c.stroke();
+          }
+        });
+        // Vertical partial-trace sampling gate lines on front plane
+        for (let g = 0; g < 6; g++) {
+          const gx = lerp(-halfW * 0.72, halfW * 0.72, g / 5);
+          const p0 = project(gx, -halfH * 0.85, zFront1);
+          const p1 = project(gx, halfH * 0.85, zFront1);
+          c.save();
+          c.setLineDash([4, 6]);
+          c.strokeStyle = 'rgba(220, 240, 255, 0.38)';
+          c.beginPath();
+          c.moveTo(p0.x, p0.y);
+          c.lineTo(p1.x, p1.y);
+          c.stroke();
+          c.restore();
+        }
+      } else {
+        // Cryptography & Banking: architectural vault grid + elliptic contour + protocol gates
+        const cols = 6;
+        const rows = 4;
+        c.strokeStyle = 'rgba(205, 224, 255, 0.28)';
+        for (let i = 1; i < cols; i++) {
+          const gx = lerp(-halfW * 0.88, halfW * 0.88, i / cols);
+          const p0 = project(gx, -halfH * 0.86, zFront2);
+          const p1 = project(gx, halfH * 0.86, zFront2);
+          c.beginPath();
+          c.moveTo(p0.x, p0.y);
+          c.lineTo(p1.x, p1.y);
+          c.stroke();
+        }
+        for (let j = 1; j < rows; j++) {
+          const gy = lerp(-halfH * 0.86, halfH * 0.86, j / rows);
+          const p0 = project(-halfW * 0.88, gy, zFront2);
+          const p1 = project(halfW * 0.88, gy, zFront2);
+          c.beginPath();
+          c.moveTo(p0.x, p0.y);
+          c.lineTo(p1.x, p1.y);
+          c.stroke();
+        }
+        // Highlighted protocol invariant frame inside the lattice
+        traceRoundedPlate(c, halfW * 0.56, halfH * 0.52, 12, zFront2, cx, cy, rotX, rotY, fov);
+        c.strokeStyle = 'rgba(116, 174, 255, 0.82)';
+        c.lineWidth = 1.3;
+        c.stroke();
+
+        // Elliptic-style handshake curve across front plane
+        c.beginPath();
+        for (let s = 0; s <= 40; s++) {
+          const u = s / 40;
+          const x = lerp(-halfW * 0.82, halfW * 0.82, u);
+          const y = Math.sin(u * Math.PI * 2 + time * 0.5) * halfH * 0.34;
+          const pt = project(x, y, zFront2);
+          if (s === 0) c.moveTo(pt.x, pt.y);
+          else c.lineTo(pt.x, pt.y);
+        }
+        c.strokeStyle = 'rgba(235, 244, 255, 0.72)';
+        c.lineWidth = 1.1;
+        c.stroke();
+      }
+    };
+
+    const resizeCanvas = () => {
+      const rect = viewport.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(1, Math.round(rect.width * dpr));
+      const h = Math.max(1, Math.round(rect.height * dpr));
+      if (vectorCanvas.width !== w || vectorCanvas.height !== h) {
+        vectorCanvas.width = w;
+        vectorCanvas.height = h;
+      }
+      ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { w: rect.width, h: rect.height };
+    };
+
+    const render = (now: number) => {
+      if (destroyed) return;
+      const { w, h } = resizeCanvas();
+      const desktopMode = isDesktop();
+
+      smoothPtrX += (pointerX - smoothPtrX) * 0.06;
+      smoothPtrY += (pointerY - smoothPtrY) * 0.06;
+
+      const state = getRigState(w, h, desktopMode);
+      const plateW = state.halfW * 2;
+      const plateH = state.halfH * 2;
+
+      // Sync middle DOM media plate cleanly to exact same 3D projection center & angles
+      mediaPlate.style.width = `${plateW.toFixed(1)}px`;
+      mediaPlate.style.height = `${plateH.toFixed(1)}px`;
+      mediaPlate.style.left = `${(state.cx - state.halfW).toFixed(1)}px`;
+      mediaPlate.style.top = `${(state.cy - state.halfH).toFixed(1)}px`;
+      mediaPlate.style.transform = `perspective(${state.fov}px) rotateY(${state.rotY.toFixed(2)}deg) rotateX(${state.rotX.toFixed(2)}deg)`;
+
+      // Fade intro caption vs left domain rail smoothly on desktop
+      if (desktopMode && introCaption) {
+        const introFade = 1 - smoothstep(0.11, 0.21, scrollProgress);
+        introCaption.style.opacity = introFade.toFixed(3);
+        introCaption.style.transform = `translate(-50%, ${((1 - introFade) * 18).toFixed(1)}px)`;
+        introCaption.style.pointerEvents = introFade > 0.2 ? 'auto' : 'none';
+      } else if (introCaption) {
+        introCaption.style.opacity = '1';
+        introCaption.style.transform = 'translate(-50%, 0)';
+      }
+
+      if (ctx) {
+        ctx.clearRect(0, 0, w, h);
+        const domainIdx = currentBeat === 0 ? 0 : currentBeat - 1;
+        const elapsed = reducedMotion ? 1.2 : (now - startTime) * 0.001;
+        drawDomainOverlay(ctx, domainIdx, state, elapsed);
+      }
+
+      if (!reducedMotion && isVisible) {
+        rafId = requestAnimationFrame(render);
+      } else {
+        rafId = 0;
+      }
+    };
+
+    const startLoop = () => {
+      if (destroyed || rafId) return;
+      rafId = requestAnimationFrame(render);
+    };
+
+    const setupScrollTrigger = () => {
+      st?.kill();
+      st = null;
+      if (!isDesktop()) {
+        section.classList.add('is-static-mode');
+        setActiveBeatUI(currentBeat === 0 ? 1 : currentBeat);
+        render(performance.now());
+        return;
+      }
+      section.classList.remove('is-static-mode');
+      st = ScrollTrigger.create({
+        trigger: section,
+        start: 'top top',
+        end: '+=380%',
+        pin: viewport,
+        scrub: 0.65,
+        anticipatePin: 1,
+        onUpdate(self) {
+          scrollProgress = self.progress;
+          let beat = 0;
+          if (scrollProgress >= 0.80) beat = 4;
+          else if (scrollProgress >= 0.60) beat = 3;
+          else if (scrollProgress >= 0.40) beat = 2;
+          else if (scrollProgress >= 0.20) beat = 1;
+          else beat = 0;
+          setActiveBeatUI(beat);
+        }
+      });
+    };
+
+    const beatScrollTargets = [0.02, 0.28, 0.48, 0.68, 0.90];
+    const jumpHandlers = beatJumpBtns.map((btn) => {
+      const fn = () => {
+        const idx = Number(btn.dataset.beatJump || '0');
+        if (st && isDesktop()) {
+          const targetY = st.start + (st.end - st.start) * (beatScrollTargets[idx] ?? 0);
+          window.scrollTo({ top: targetY, behavior: 'smooth' });
+        } else {
+          setActiveBeatUI(idx === 0 ? 1 : idx);
+          render(performance.now());
+        }
+      };
+      btn.addEventListener('click', fn);
+      return { btn, fn };
+    });
+
+    const mobileHandlers = mobileTabs.map((btn) => {
+      const fn = () => {
+        const idx = Number(btn.dataset.beatBtn || '1');
+        setActiveBeatUI(idx);
+        render(performance.now());
+      };
+      btn.addEventListener('click', fn);
+      return { btn, fn };
+    });
+
+    const onPointer = (e: PointerEvent) => {
+      const rect = viewport.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      pointerX = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+      pointerY = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+    };
+
+    const onResize = () => {
+      setupScrollTrigger();
+      if (reducedMotion) render(performance.now());
+    };
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        isVisible = Boolean(entries[0]?.isIntersecting);
+        if (isVisible) startLoop();
+        else if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      },
+      { rootMargin: '180px 0px' }
+    );
+    io.observe(section);
+
+    plateVideos.forEach((vid) => {
+      const mark = () => vid.classList.add('is-loaded');
+      if (vid.readyState >= 2) mark();
+      else vid.addEventListener('canplay', mark, { once: true });
+    });
+
+    window.addEventListener('pointermove', onPointer, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
+
+    setupScrollTrigger();
+    setActiveBeatUI(isDesktop() ? 0 : 1);
+    render(performance.now());
+
+    document.fonts?.ready.then(() => {
+      if (!destroyed) ScrollTrigger.refresh();
+    });
+
+    const cleanup = () => {
+      destroyed = true;
+      if (rafId) cancelAnimationFrame(rafId);
+      io.disconnect();
+      st?.kill();
+      window.removeEventListener('pointermove', onPointer);
+      window.removeEventListener('resize', onResize);
+      jumpHandlers.forEach(({ btn, fn }) => btn.removeEventListener('click', fn));
+      mobileHandlers.forEach(({ btn, fn }) => btn.removeEventListener('click', fn));
+      shader?.destroy();
+    };
+
+    document.addEventListener('astro:before-swap', cleanup, { once: true });
+  }
+
+  document.addEventListener('astro:page-load', initOpticalPlates);
+</script>

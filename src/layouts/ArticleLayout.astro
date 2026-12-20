@@ -34,13 +34,13 @@ const subtitleText =
   skipLabel="Skip to article"
 >
   <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
-  <Masthead current={frontmatter.sectionId} />
+  <Masthead current={frontmatter.sectionId} initialSurface="obsidian" />
 
   <main id="article-body">
-    <header class="subpage-chamber" data-cobalt-chamber>
+    <header class="subpage-chamber" data-nav-theme="obsidian">
       <div class="subpage-chamber-inner" data-reveal>
         <div class="subpage-kicker">
-          <a href={`/index.html#${frontmatter.sectionId}`}>{frontmatter.category}</a>
+          <a href={`/corpus.html#${frontmatter.sectionId}`}>{frontmatter.category}</a>
           {frontmatter.status && (
             <>
               <span aria-hidden="true">·</span>
@@ -53,7 +53,7 @@ const subtitleText =
       </div>
     </header>
 
-    <div class="essay-shell">
+    <div class="essay-shell" data-nav-theme="light">
       <div class="essay-grid">
         <article class="essay-prose">
           {frontmatter.draftNotice && (
@@ -72,7 +72,7 @@ const subtitleText =
           </a>
 
           <ul class="margin-meta-list">
-            <li><a href={`/index.html#${frontmatter.sectionId}`}>{frontmatter.category}</a></li>
+            <li><a href={`/corpus.html#${frontmatter.sectionId}`}>{frontmatter.category}</a></li>
             {frontmatter.author && <li><strong>{frontmatter.author}</strong></li>}
             {frontmatter.status && <li>{frontmatter.status}</li>}
             {frontmatter.date && <li>{frontmatter.date}</li>}
